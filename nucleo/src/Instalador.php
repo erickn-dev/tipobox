@@ -7,7 +7,7 @@ use TipoBox\Entidade\Usuario;
 
 /**
  * Instalação do site. Três jeitos:
- *  - automático: na primeira visita, se existir instalacao.json (a central põe no pacote) → SQLite, sem tela;
+ *  - automático: na primeira visita, se existir instalacao.json (a central põe no pacote) → SQLite, ou o banco indicado nele, sem tela;
  *  - instalar.php (web): tela com SQLite (padrão) ou MySQL;
  *  - instalar.php (CLI): usado pela central em desenvolvimento.
  */
@@ -50,13 +50,15 @@ final class Instalador
                 return; // outra visita já instalou
             }
             $dados = json_decode((string) file_get_contents(TB_RAIZ . '/' . self::ARQ_AUTO), true, 16, JSON_THROW_ON_ERROR);
+            // Sem "db" é SQLite. O instalador de VPS põe aqui o MySQL ou MariaDB escolhido
+            $db = is_array($dados['db'] ?? null) ? $dados['db'] : ['driver' => 'sqlite'];
             // zip e sodium só são usados nas atualizações: não impedem o site de subir
-            $falhas = array_keys(array_filter(self::requisitos('sqlite'), fn ($ok, $nome) => !$ok && !str_contains($nome, 'atualizações'), ARRAY_FILTER_USE_BOTH));
+            $falhas = array_keys(array_filter(self::requisitos((string) $db['driver']), fn ($ok, $nome) => !$ok && !str_contains($nome, 'atualizações'), ARRAY_FILTER_USE_BOTH));
             if ($falhas) {
                 throw new \RuntimeException('Requisitos faltando no servidor: ' . implode('; ', $falhas));
             }
             self::instalar(
-                ['driver' => 'sqlite'],
+                $db,
                 (string) $dados['admin']['email'],
                 (string) ($dados['admin']['nome'] ?? 'Admin'),
                 null,
