@@ -38,11 +38,12 @@ function Layout() {
   return (
     <div className="flex min-h-svh">
       <aside className="sticky top-0 flex h-svh w-60 shrink-0 flex-col border-r bg-sidebar">
-        <div className="flex h-14 items-center gap-2 border-b px-4">
+        <div className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
           <Logo />
           <span className="truncate font-semibold">{data?.site.nome}</span>
         </div>
-        <nav className="flex-1 space-y-1 p-2 text-sm">
+        {/* Só a lista rola: com muitos tipos, o rodapé continua dentro da tela */}
+        <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-2 text-sm [scrollbar-width:thin]">
           <Link to="/" activeOptions={{ exact: true }} activeProps={{ className: ativo }} className="flex items-center gap-2 rounded-md px-3 py-2 hover:bg-accent">
             <LayoutGridIcon className="size-4" /> Início
           </Link>
@@ -58,7 +59,7 @@ function Layout() {
             </Link>
           ))}
         </nav>
-        <div className="space-y-1 border-t p-2 text-sm">
+        <div className="shrink-0 space-y-1 border-t p-2 text-sm">
           <Link to="/usuarios" activeProps={{ className: ativo }} className="flex items-center gap-2 rounded-md px-3 py-2 hover:bg-accent">
             <UsersIcon className="size-4" /> Usuários
           </Link>
