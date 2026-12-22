@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en" class="tema-dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>
+        // Navegador em português vai para /pt, a não ser que a pessoa já tenha escolhido o idioma
+        try {
+            var escolhido = localStorage.getItem('idioma');
+            if (escolhido ? escolhido === 'pt-BR' : /^pt\b/i.test(navigator.language)) location.replace('/pt' + location.search + location.hash);
+        } catch (e) {}
+    </script>    <title>TipoBox</title>
+    <meta name="description" content="PHP websites your clients can edit themselves.">
+    <link rel="canonical" href="https://erickn-dev.github.io/tipobox/">
+    <meta property="og:site_name" content="TipoBox">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="TipoBox">
+    <meta property="og:description" content="PHP websites your clients can edit themselves.">
+    <meta property="og:url" content="https://erickn-dev.github.io/tipobox/">
+    <meta property="og:locale" content="en_US">
+    <meta name="twitter:card" content="summary">
+    <link rel="alternate" type="application/rss+xml" title="TipoBox" href="https://erickn-dev.github.io/tipobox/rss.xml">
+    <link rel="alternate" hreflang="en" href="https://erickn-dev.github.io/tipobox/">
+    <link rel="alternate" hreflang="pt-BR" href="https://erickn-dev.github.io/tipobox/pt">
+    <link rel="alternate" hreflang="x-default" href="https://erickn-dev.github.io/tipobox/">
+    <link rel="stylesheet" href="/tipobox/tema/assets/vendor/lenis.css?v=1797933109">
+    <link rel="icon" type="image/svg+xml" href="/tipobox/tema/assets/favicon.svg?v=1797933238">    <link rel="stylesheet" href="/tipobox/tema/assets/css/fontes.css?v=1797932441">
+    <link rel="stylesheet" href="/tipobox/tema/assets/css/base.css?v=1797932440">
+    <link rel="stylesheet" href="/tipobox/tema/assets/css/tipobox.css?v=1797934614">
+    <style>:root{--destaque:#ffd029}</style>
+    <script>
+        // Esconde o que vai animar só até o js/animacoes.js assumir (nunca por mais de 2,5 s)
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.classList.add('anima');
+            setTimeout(() => window.__tbAnimou || document.documentElement.classList.remove('anima'), 2500);
+        }
+    </script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Skip to content</a>
+<header class="topo">
+    <nav class="nav container" aria-label="Main">
+        <a class="marca" href="/tipobox/"><svg class="simbolo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#171717"/><path d="M9 10h14M16 10v13" stroke="#fff" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>TipoBox</a>
+        <input type="checkbox" id="menu" class="menu-check" aria-label="Open menu">
+        <label for="menu" class="menu-botao" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></label>
+        <div class="nav-links">
+            <a href="#codigo">Code</a><a href="#recursos">Features</a><a href="#modelos">Templates</a><a href="#como-funciona">How it works</a><a href="https://github.com/erickn-dev/tipobox-central">GitHub</a>        </div>
+        <nav class="idiomas" aria-label="Language">
+            <a href="/tipobox/" lang="en" hreflang="en" data-idioma="en" title="English" aria-label="English" aria-current="true">EN</a>
+            <a href="/tipobox/pt" lang="pt-BR" hreflang="pt-BR" data-idioma="pt-BR" title="Português" aria-label="Português">PT</a>
+    </nav>
+                    <details class="nav-baixar">
+                <summary class="botao botao-primario nav-acao">Download<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <div><a href="https://github.com/erickn-dev/tipobox-central/releases/latest" data-extensao=".exe"><span><svg class="logo-so" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></svg>Windows</span><small data-tamanho>.exe</small></a><a href="https://github.com/erickn-dev/tipobox-central/releases/latest" data-extensao=".AppImage"><span><svg class="logo-so" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></svg>Linux</span><small data-tamanho>.AppImage</small></a></div>
+            </details>
+            </nav>
+</header>
+<main id="conteudo">
+<section class="hero">
+    <div class="container" data-hero>
+                <h1>Sites your clients can <span class="campo" data-palavras="edit|reorder|publish"><span>edit</span></span> themselves</h1>
+        <p class="hero-sub">You build the design in PHP and decide what can be edited. Your clients log in at /tb-admin and change text, photos and the order of the sections.</p>
+                    <div class="hero-acao">
+                <a class="botao botao-primario" href="https://github.com/erickn-dev/tipobox-central/releases/latest" data-extensao=".exe"><svg class="logo-so" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></svg>Download for Windows</a><a class="botao botao-primario" href="https://github.com/erickn-dev/tipobox-central/releases/latest" data-extensao=".AppImage"><svg class="logo-so" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></svg>Download for Linux</a>            </div>
+            </div>
+    <div class="container hero-visual">
+        <div class="ed" data-editor>
+    <div class="ed-barra">
+        <b>Home page</b>
+        <button type="button" class="ed-publicar" disabled>Published</button>
+    </div>
+    <div class="ed-corpo">
+        <div class="ed-lado">
+            <p>Drag to change the order. Click the eye to hide.</p>
+            <ul class="ed-lista">
+                <li class="ed-item" data-secao="topo">
+                    <button type="button" class="ed-pega" aria-label="Move Header. Use the up and down arrow keys."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></button>
+                    <svg class="ed-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1"/><rect x="3" y="14" width="9" height="7" rx="1"/><rect x="16" y="14" width="5" height="7" rx="1"/></svg>
+                    <span>Header</span>
+                    <button type="button" class="ed-olho" aria-pressed="true" aria-label="Show Header"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 4l16 16"/></svg></button>
+                </li>
+                <li class="ed-item" data-secao="servicos">
+                    <button type="button" class="ed-pega" aria-label="Move Services. Use the up and down arrow keys."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></button>
+                    <svg class="ed-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20"/></svg>
+                    <span>Services</span>
+                    <button type="button" class="ed-olho" aria-pressed="true" aria-label="Show Services"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 4l16 16"/></svg></button>
+                </li>
+                <li class="ed-item" data-secao="horarios">
+                    <button type="button" class="ed-pega" aria-label="Move Hours. Use the up and down arrow keys."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></button>
+                    <svg class="ed-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    <span>Hours</span>
+                    <button type="button" class="ed-olho" aria-pressed="true" aria-label="Show Hours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 4l16 16"/></svg></button>
+                </li>
+                <li class="ed-item" data-secao="aviso">
+                    <button type="button" class="ed-pega" aria-label="Move Notice. Use the up and down arrow keys."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></button>
+                    <svg class="ed-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                    <span>Notice</span>
+                    <button type="button" class="ed-olho" aria-pressed="true" aria-label="Show Notice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 4l16 16"/></svg></button>
+                </li>
+                <li class="ed-item" data-secao="contato">
+                    <button type="button" class="ed-pega" aria-label="Move Contact. Use the up and down arrow keys."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></button>
+                    <svg class="ed-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+                    <span>Contact</span>
+                    <button type="button" class="ed-olho" aria-pressed="true" aria-label="Show Contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 4l16 16"/></svg></button>
+                </li>
+            </ul>
+            <label class="ed-campo">Header title                <input type="text" value="Your bike ready the same day" maxlength="48" autocomplete="off">
+            </label>
+        </div>
+        <div class="ed-previa" aria-label="Sample site preview">
+            <div class="mini">
+                <div class="mini-s mini-topo" data-secao="topo"><small>Pedal Bike Shop</small><strong data-titulo>Your bike ready the same day</strong><span class="mini-botao">Book a tune-up</span></div>
+                <div class="mini-s mini-servicos" data-secao="servicos"><div><b>Tune-ups</b><span>Brakes, gears and wheels</span></div><div><b>Tires</b><span>Swaps and patches on the spot</span></div><div><b>Paint</b><span>Your frame, new again</span></div></div>
+                <div class="mini-s mini-horarios" data-secao="horarios"><b>Hours</b><span>Monday to Friday, 8am to 6pm</span><span>Saturday, 8am to noon</span></div>
+                <div class="mini-s mini-aviso" data-secao="aviso"><b>Closed for the holiday. Back on Monday.</b></div>
+                <div class="mini-s mini-contato" data-secao="contato"><b>Bring your bike in</b><span class="mini-botao">Get directions</span></div>
+            </div>
+        </div>
+    </div>
+    <p class="so-leitor" aria-live="polite" data-status></p>
+</div>
+        <p class="hero-nota">Go ahead and try it: this is a demo with a sample site, and nothing is saved.</p>
+    </div>
+</section>
+<section id="codigo" class="secao container">
+    <div class="cabeca" data-revelar><h2>Declare a field and the form appears</h2><p>You describe the section in tema/blocos.php and build it in PHP. The admin panel creates the form for you.</p></div>    <div class="codigo" data-revelar>
+        <figure class="codigo-fonte"><figcaption>tema/blocos.php</figcaption><pre tabindex="0"><code><i>'chamada'</i> =&gt; [
+    <i>'nome'</i> =&gt; <i>'Call to action'</i>,
+    <i>'campos'</i> =&gt; [
+        [<i>'nome'</i> =&gt; <i>'titulo'</i>, <i>'rotulo'</i> =&gt; <i>'Title'</i>,
+         <i>'tipo'</i> =&gt; <i>'texto'</i>, <i>'padrao'</i> =&gt; <i>'Shall we talk?'</i>],
+        [<i>'nome'</i> =&gt; <i>'link'</i>, <i>'rotulo'</i> =&gt; <i>'Button'</i>,
+         <i>'tipo'</i> =&gt; <i>'link'</i>],
+    ],
+],</code></pre></figure>
+        <figure class="codigo-form"><figcaption>In /tb-admin</figcaption>
+            <div aria-hidden="true"><b>Call to action</b><span>Title</span><em>Shall we talk?</em><span>Button</span><em class="vazio">Paste a link</em></div>
+        </figure>
+    </div>
+</section>
+<section id="recursos" class="secao container dividida">
+    <div class="cabeca" data-revelar><h2>What every site comes with</h2><p>The admin panel lives inside the site itself, at /tb-admin.</p></div>    <dl class="recursos" data-grupo>
+                    <div><dt>Page editor</dt><dd>Drag, hide, add and edit sections, with the preview alongside.</dd></div>
+                    <div><dt>Content that fits</dt><dd>Each site defines its own types: products, speakers, posts, questions.</dd></div>
+                    <div><dt>Archive</dt><dd>Deleted items are kept and can go back to the same place.</dd></div>
+                    <div><dt>One-click updates</dt><dd>The panel lets you know, checks the signature and replaces only what changed. Theme, text, photos and passwords stay as they are.</dd></div>
+                    <div><dt>SEO and social media</dt><dd>Title, description, icon and sharing image, with a preview. Sitemap and RSS included.</dd></div>
+                    <div><dt>Simple hosting</dt><dd>All it needs is PHP. The panel comes already built, and the database can be a single SQLite file.</dd></div>
+            </dl>
+</section>
+<section class="secao container bloco-lado ">
+    <div data-revelar>
+        <h2>Clients edit. You stay in control.</h2>        <div class="prosa bloco-prosa"><p>Support and client accounts have different permissions. Clients take care of the content, and the theme stays with whoever built the site.</p>
+</div>            </div>
+    <div class="bloco-imagem" data-revelar>
+        <img src="/tipobox/uploads/2026/12/6f967c3607a36646d83a26f5.png" alt="Clients edit. You stay in control." loading="lazy">    </div>
+</section>
+<section id="modelos" class="secao container">
+    <div class="cabeca" data-revelar><h2>Start from a template</h2><p>Each one comes with a database and sample content. From there, the design is yours to change.</p></div>    <ul class="modelos" data-grupo>
+                    <li class="modelo">
+                <div class="modelo-tela"><img src="/tipobox/uploads/2026/12/93589f234dcf4b3cca919c42.jpg" alt="Page made with the template SaaS" loading="lazy"></div>                <h3>SaaS</h3>
+                <p>A product or service, with benefits, pricing, testimonials and FAQ.</p>
+            </li>
+                    <li class="modelo">
+                <div class="modelo-tela"><img src="/tipobox/uploads/2026/12/1fb87914d96f92e4f7dd751f.jpg" alt="Page made with the template Event" loading="lazy"></div>                <h3>Event</h3>
+                <p>Countdown, speakers, daily schedule, tickets and map.</p>
+            </li>
+                    <li class="modelo">
+                <div class="modelo-tela"><img src="/tipobox/uploads/2026/12/258892d9881c7d1df767182f.jpg" alt="Page made with the template Portfolio" loading="lazy"></div>                <h3>Portfolio</h3>
+                <p>Projects with their own pages and filters, services, background and contact.</p>
+            </li>
+            </ul>
+</section>
+<section id="como-funciona" class="cena" data-cena>
+    <div class="cena-tela">
+        <div class="container cena-grade">
+            <div class="cena-textos">
+                <div class="cena-fala"><h2>A website is a stack of boxes</h2><p>TipoBox Central is the app that builds that stack on your computer.</p></div>
+                                    <div class="cena-fala"><h3>Pick a template</h3><p>The site starts out assembled, with a database and sample content, and opens right in your browser.</p></div>
+                                    <div class="cena-fala"><h3>Move anything around</h3><p>Edit it yourself or ask Claude Code, Cursor or any other program that supports MCP.</p></div>
+                                    <div class="cena-fala"><h3>Close the box and publish</h3><p>Central creates a zip that installs itself on your hosting, or publishes straight to Hostinger.</p></div>
+                            </div>
+            <div class="cena-palco" aria-hidden="true">
+                <div class="cena-site">
+                    <div class="cx cx-topo"><small>Pedal Bike Shop</small><strong><span>Your bike ready the same day</span><span>Full tune-ups this December</span></strong></div>
+                    <div class="cx cx-servicos"><i>Tune-ups</i><i>Tires</i><i>Paint</i></div>
+                    <div class="cx cx-horarios"><b>Hours</b><span>Monday to Saturday</span></div>
+                    <div class="cx cx-aviso">Closed for the holiday</div>
+                    <div class="cx cx-contato"><b>Bring your bike in</b><span>Get directions</span></div>
+                </div>
+                <div class="cena-caixa"><svg viewBox="0 0 32 32"><path d="M9 10h14M16 10v13" stroke="#fff" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg></div>
+            </div>
+        </div>
+                    <div class="container cena-final"><p class="cena-final-titulo">This site was built with TipoBox</p><p>The text, templates and downloads on this page are edited in /tb-admin.</p></div>
+            </div>
+</section>
+<section id="baixar" class="baixar-faixa">
+    <div class="baixar container" data-versoes="erickn-dev/tipobox-central">
+        <div class="baixar-texto">
+            <h2>Download TipoBox Central</h2><p>Free and open source. Once installed, it updates itself.</p>            <a class="baixar-versao" href="https://github.com/erickn-dev/tipobox-central/releases" target="_blank" rel="noopener"><span data-versao>See all versions</span><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>        </div>
+        <ul class="baixar-lista">
+                            <li>
+                    <div><h3><svg class="logo-so" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></svg>Windows</h3><p>Windows 10 or later</p></div>
+                    <a class="botao botao-claro" href="https://github.com/erickn-dev/tipobox-central/releases/latest" data-extensao=".exe">Download .exe<small data-tamanho></small></a>
+                    <p class="baixar-aviso">The app has no paid signature, so Windows shows a warning. Click &quot;More info&quot; and then &quot;Run anyway&quot;.</p>                </li>
+                            <li>
+                    <div><h3><svg class="logo-so" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></svg>Linux</h3><p>x64, with PHP included</p></div>
+                    <a class="botao botao-claro" href="https://github.com/erickn-dev/tipobox-central/releases/latest" data-extensao=".AppImage">Download .AppImage<small data-tamanho></small></a>
+                    <p class="baixar-aviso">Mark the file as executable and open it.</p>                </li>
+                    </ul>
+    </div>
+</section>
+<section id="repositorios" class="secao container">
+    <div class="cabeca" data-revelar><h2>The code is on GitHub</h2><p>Two repositories, both under the MIT license.</p></div>    <ul class="repos" data-grupo>
+                    <li>
+                <h3><a href="https://github.com/erickn-dev/tipobox-central" target="_blank" rel="noopener">tipobox-central<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></h3>
+                <p>The Windows and Linux app that creates, edits and publishes the sites. The templates are here too.</p>
+                <p class="repos-tec">Electron, TanStack Start, PHP</p>                <div class="clone"><code>git clone https://github.com/erickn-dev/tipobox-central</code><button type="button" data-copiar="git clone https://github.com/erickn-dev/tipobox-central">Copy</button></div>
+            </li>
+                    <li>
+                <h3><a href="https://github.com/erickn-dev/tipobox" target="_blank" rel="noopener">tipobox<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></h3>
+                <p>What goes inside each site: the PHP core and the React panel at /tb-admin.</p>
+                <p class="repos-tec">PHP 8.2+, Doctrine, React 19, TypeScript</p>                <div class="clone"><code>git clone https://github.com/erickn-dev/tipobox</code><button type="button" data-copiar="git clone https://github.com/erickn-dev/tipobox">Copy</button></div>
+            </li>
+            </ul>
+</section>
+<section id="faq" class="secao container dividida">
+    <div class="cabeca" data-revelar><h2>FAQ</h2></div>    <div class="faq" data-revelar>
+                    <details>
+                <summary>Is it free?<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+                <p>Yes. TipoBox and Central are under the MIT license: you can use them, change them and sell the sites you build. The animation libraries that come with the templates have their own licenses, listed in the repository.</p>
+            </details>
+                    <details>
+                <summary>What does my hosting need?<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+                <p>PHP 8.2 or later. The database can be SQLite, which is a file inside the site, or MySQL.</p>
+            </details>
+                    <details>
+                <summary>Windows says it does not recognize the app. What now?<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+                <p>The app has no paid signature, so the warning shows up the first time. Click &quot;More info&quot; and then &quot;Run anyway&quot;. The code is open on GitHub if you want to check it first.</p>
+            </details>
+                    <details>
+                <summary>Can I build sites with AI?<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+                <p>Yes. Central connects to Claude Code, opencode, Cursor and other programs that support MCP, which can create and edit the sites. Publishing and deleting stay with you.</p>
+            </details>
+                    <details>
+                <summary>Does my client&apos;s site depend on Central?<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+                <p>No. Central stays on the computer of whoever builds the site. The /tb-admin panel ships with the site and works on its own.</p>
+            </details>
+            </div>
+</section>
+</main>
+<footer class="rodape">
+    <div class="container">
+        <div class="rodape-grade">
+            <div class="rodape-marca">
+                <a class="marca" href="/tipobox/"><svg class="simbolo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#171717"/><path d="M9 10h14M16 10v13" stroke="#fff" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>TipoBox</a>
+                <p>PHP websites your clients can edit themselves.</p>
+            </div>
+                            <div class="rodape-col">
+                    <h2>Site</h2>
+                    <a href="#recursos">Features</a><a href="#modelos">Templates</a><a href="#baixar">Download</a><a href="#faq">FAQ</a>                </div>
+                            <div class="rodape-col">
+                    <h2>GitHub</h2>
+                    <a href="https://github.com/erickn-dev/tipobox-central">tipobox-central</a><a href="https://github.com/erickn-dev/tipobox">tipobox</a>                </div>
+                                            </div>
+        <div class="rodape-base">
+            <span>© 2026 TipoBox</span>
+            <nav class="idiomas" aria-label="Language">
+            <a href="/tipobox/" lang="en" hreflang="en" data-idioma="en" title="English" aria-label="English" aria-current="true">EN</a>
+            <a href="/tipobox/pt" lang="pt-BR" hreflang="pt-BR" data-idioma="pt-BR" title="Português" aria-label="Português">PT</a>
+    </nav>
+                    </div>
+    </div>
+</footer>
+<script src="/tipobox/tema/assets/vendor/gsap.min.js?v=1797933108" defer></script>
+<script src="/tipobox/tema/assets/vendor/ScrollTrigger.min.js?v=1797933106" defer></script>
+<script src="/tipobox/tema/assets/vendor/lenis.min.js?v=1797933111" defer></script>
+<script src="/tipobox/tema/assets/vendor/motion.min.js?v=1797933113" defer></script>
+<script src="/tipobox/tema/assets/js/animacoes.js?v=1797932441" defer></script>
+<script src="/tipobox/tema/assets/js/tipobox.js?v=1797935831" defer></script>
+</body>
+</html>

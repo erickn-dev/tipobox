@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://erickn-dev.github.io/tipobox/sitemap.xml
