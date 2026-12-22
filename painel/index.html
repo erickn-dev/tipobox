@@ -18,18 +18,25 @@
     <style>
       /* Tela de carregamento: aparece antes do JS (download, ou o Vite montando as dependências em dev). */
       #carregando{position:fixed;inset:0;display:grid;place-items:center;background:#fafafa;font:14px/1.4 system-ui,sans-serif;color:#737373}
-      #carregando .caixa{display:flex;flex-direction:column;align-items:center;gap:14px}
-      #carregando .giro{width:28px;height:28px;border:3px solid #e5e5e5;border-top-color:#171717;border-radius:50%;animation:tb-giro .7s linear infinite}
-      .dark #carregando{background:#0a0a0a;color:#a3a3a3}
-      .dark #carregando .giro{border-color:#262626;border-top-color:#fafafa}
-      @keyframes tb-giro{to{transform:rotate(360deg)}}
-      @media (prefers-reduced-motion:reduce){#carregando .giro{animation-duration:2s}}
+      #carregando .caixa{display:flex;flex-direction:column;align-items:center;gap:24px}
+      #carregando svg{width:48px;height:48px;display:block}
+      #carregando rect{fill:#171717}#carregando path{stroke:#fff}
+      #carregando .linha{width:120px;height:2px;border-radius:2px;background:#e5e5e5;overflow:hidden}
+      #carregando .linha i{display:block;width:40%;height:100%;border-radius:2px;background:#171717;animation:tb-linha 1.2s cubic-bezier(.4,0,.2,1) infinite}
+      .dark #carregando{background:#0a0a0a}
+      .dark #carregando rect{fill:#fafafa}.dark #carregando path{stroke:#171717}
+      .dark #carregando .linha{background:#262626}.dark #carregando .linha i{background:#fafafa}
+      @keyframes tb-linha{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+      @media (prefers-reduced-motion:reduce){#carregando .linha i{animation-duration:3s}}
     </style>
   </head>
   <body>
     <div id="root">
-      <div id="carregando" role="status" aria-live="polite">
-        <div class="caixa"><div class="giro"></div><span>Carregando o painel…</span></div>
+      <div id="carregando" role="status" aria-label="Carregando o painel">
+        <div class="caixa">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M9 10h14M16 10v13" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>
+          <div class="linha"><i></i></div>
+        </div>
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>

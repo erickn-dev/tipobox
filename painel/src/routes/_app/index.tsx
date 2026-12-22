@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { qSite } from "@/lib/consultas"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { PanelsTopLeftIcon } from "lucide-react"
+import { AlertaAtualizacao } from "@/components/alerta-atualizacao"
 import { IconeTipo } from "@/components/icone-tipo"
 
 export const Route = createFileRoute("/_app/")({ component: Inicio })
@@ -13,6 +14,7 @@ function Inicio() {
     <div className="mx-auto max-w-4xl p-8">
       <h1 className="text-2xl font-semibold">Olá!</h1>
       <p className="mb-8 text-muted-foreground">O que você quer atualizar no site hoje?</p>
+      <AlertaAtualizacao />
       <div className="grid gap-4 sm:grid-cols-2">
         {data?.paginas?.map((p) => (
           <Link key={p.id} to="/pagina/$id" params={{ id: p.id }} className="sm:col-span-2">

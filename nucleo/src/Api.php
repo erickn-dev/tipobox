@@ -42,6 +42,7 @@ final class Api
                 (bool) preg_match('#^/paginas/([a-z0-9_-]+)/previa$#', $rota, $m) && $metodo === 'POST' => self::previaPagina($m[1]),
                 $rota === '/versao' && $metodo === 'GET' => self::versao(),
                 $rota === '/atualizar' && $metodo === 'POST' => self::atualizar(),
+                $rota === '/atualizar' && $metodo === 'GET' => self::progresso(),
                 default => throw new ErroHttp(404, 'Rota da API não encontrada.'),
             };
             Http::json($r);
@@ -226,6 +227,14 @@ final class Api
             return ['atual' => TB_VERSAO, 'ultima' => null, 'changelog' => null, 'disponivel' => false, 'erro' => null];
         }
         return ['atual' => TB_VERSAO] + Atualizador::ultimaVersao(isset($_GET['agora']));
+    }
+
+    private static function progresso(): array
+    {
+        if (Auth::exigir()->papel !== Entidade\Usuario::SUPORTE) {
+            throw new ErroHttp(403, 'Só o suporte atualiza o TipoBox.');
+        }
+        return ['progresso' => Atualizador::progresso()];
     }
 
     private static function atualizar(): array

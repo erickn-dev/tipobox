@@ -1,13 +1,11 @@
-import { useEffect, useRef, useState, type SyntheticEvent } from "react"
+import { useEffect, useRef, useState, type SyntheticEvent, type ComponentType } from "react"
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 import { Midia, infoVideo } from "@/components/midia-editor"
 import { Placeholder } from "@tiptap/extensions"
 import { Markdown } from "@tiptap/markdown"
-import {
-  BoldIcon, CodeIcon, Heading2Icon, Heading3Icon, ImageIcon, ItalicIcon, LinkIcon, ListIcon, ListOrderedIcon,
-  Loader2Icon, MinusIcon, QuoteIcon, Redo2Icon, StrikethroughIcon, Undo2Icon, UploadIcon, VideoIcon, type LucideIcon,
-} from "lucide-react"
+import { BoldIcon, CodeIcon, Heading2Icon, Heading3Icon, ImageIcon, ItalicIcon, LinkIcon, ListIcon, ListOrderedIcon, MinusIcon, QuoteIcon, Redo2Icon, StrikethroughIcon, Undo2Icon, UploadIcon, VideoIcon } from "lucide-react"
+import { Giro } from "@/components/giro"
 import { toast } from "sonner"
 import { api, ErroApi } from "@/lib/api"
 import { Button } from "@/components/ui/button"
@@ -133,7 +131,7 @@ function Barra({ editor }: { editor: Editor }) {
     }
   }
 
-  const b = (Icone: LucideIcon, rotulo: string, ligado: boolean, acao: () => void, desligado = false) => (
+  const b = (Icone: ComponentType, rotulo: string, ligado: boolean, acao: () => void, desligado = false) => (
     <Button type="button" size="icon-sm" variant="ghost" title={rotulo} aria-label={rotulo} aria-pressed={ligado} disabled={desligado}
       className={ligado ? "bg-muted text-foreground" : "text-muted-foreground"}
       onMouseDown={(e) => e.preventDefault()} onClick={acao}>
@@ -158,7 +156,7 @@ function Barra({ editor }: { editor: Editor }) {
         {b(ListOrderedIcon, "Lista numerada", ativo.numerada, () => editor.chain().focus().toggleOrderedList().run())}
         {b(QuoteIcon, "Citação", ativo.citacao, () => editor.chain().focus().toggleBlockquote().run())}
         {b(MinusIcon, "Linha divisória", false, () => editor.chain().focus().setHorizontalRule().run())}
-        {b(enviando ? Loader2Icon : ImageIcon, "Imagem", false, () => arquivo.current?.click(), enviando)}
+        {b(enviando ? Giro : ImageIcon, "Imagem", false, () => arquivo.current?.click(), enviando)}
         {b(VideoIcon, "Vídeo", video !== null, () => { setLink(null); setVideo(video === null ? "" : null) })}
         <input ref={arquivo} type="file" accept="image/*" hidden onChange={(e) => enviarImagem(e.target.files?.[0])} />
         <input ref={arquivoVideo} type="file" accept="video/mp4,video/webm" hidden onChange={(e) => enviarVideo(e.target.files?.[0])} />
@@ -174,7 +172,7 @@ function Barra({ editor }: { editor: Editor }) {
           <Button type="button" size="sm" onClick={inserirVideo}>Inserir</Button>
           <span className="text-xs text-muted-foreground">ou</span>
           <Button type="button" size="sm" variant="outline" disabled={enviando} onClick={() => arquivoVideo.current?.click()}>
-            {enviando ? <Loader2Icon className="animate-spin" /> : <UploadIcon />} Enviar MP4
+            {enviando ? <Giro /> : <UploadIcon />} Enviar MP4
           </Button>
         </div>
       )}

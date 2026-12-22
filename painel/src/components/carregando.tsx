@@ -1,12 +1,21 @@
-import { Loader2Icon } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { Giro } from "@/components/giro"
 
-/** Tela de carregamento do painel (mesmo visual da que está no index.html). */
+/** Carregando do painel. Em tela cheia é a mesma abertura do index.html (logo e linha), que usa o CSS de lá. */
 export function Carregando({ texto = "Carregando…", telaCheia = false }: { texto?: string; telaCheia?: boolean }) {
+  if (telaCheia) {
+    return (
+      <div id="carregando" role="status" aria-label={texto}>
+        <div className="caixa">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" /><path d="M9 10h14M16 10v13" strokeWidth="3.2" strokeLinecap="round" fill="none" /></svg>
+          <div className="linha"><i /></div>
+        </div>
+      </div>
+    )
+  }
   return (
-    <div role="status" aria-live="polite" className={cn("grid place-items-center text-sm text-muted-foreground", telaCheia ? "min-h-svh bg-muted/40" : "min-h-[50svh]")}>
+    <div role="status" aria-live="polite" className="grid min-h-[50svh] place-items-center text-sm text-muted-foreground">
       <div className="flex flex-col items-center gap-3">
-        <Loader2Icon className="size-7 animate-spin text-foreground" />
+        <Giro className="size-7 text-foreground" />
         <span>{texto}</span>
       </div>
     </div>

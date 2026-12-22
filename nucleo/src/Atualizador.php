@@ -10,6 +10,7 @@ namespace TipoBox;
  */
 final class Atualizador
 {
+    private const PROGRESSO = '/cache/.progresso.json';
     public const REPO = 'erickn-dev/tipobox';
     /** Confere que a versão saiu de quem faz o TipoBox. A chave que assina fica só na central. */
     private const CHAVE_PUBLICA = 'grLug9AtAKdijCqAmnlxtBsB564O5OPLP+BK216CABg=';
@@ -108,6 +109,7 @@ final class Atualizador
         }
         $dir = TB_RAIZ . '/cache/atualizar';
         try {
+            self::anotar(2, 'Procurando a versão');
             $v = self::lerVersao();
             if (!version_compare($v['versao'], TB_VERSAO, '>')) {
                 throw new ErroHttp(409, 'O site já está na última versão.');
@@ -120,13 +122,17 @@ final class Atualizador
                 throw new \RuntimeException('Não consegui criar a pasta temporária.');
             }
             $zipArq = $dir . '/versao.zip';
-            self::baixar(self::base() . "/download/v{$v['versao']}/tipobox-{$v['versao']}.zip", self::MAX_ZIP, $zipArq);
+            self::baixar(self::base() . "/download/v{$v['versao']}/tipobox-{$v['versao']}.zip", self::MAX_ZIP, $zipArq,
+                fn (int $bytes) => self::anotar(5 + (int) (50 * min(1, $bytes / max(1, $v['tamanho']))), 'Baixando'));
             if (filesize($zipArq) !== $v['tamanho'] || !hash_equals($v['sha256'], (string) hash_file('sha256', $zipArq))) {
                 throw new \RuntimeException('O arquivo baixado chegou incompleto ou diferente do original.');
             }
             $novos = self::separar($zipArq, $dir . '/novo');
+            self::anotar(80, 'Guardando uma cópia do conteúdo');
             self::copiarBanco();
+            self::anotar(85, 'Trocando os arquivos');
             self::trocar($novos, $dir);
+            self::anotar(95, 'Concluindo');
             @unlink(TB_RAIZ . '/cache/ultima-versao.json');
             if (function_exists('opcache_reset')) {
                 @opcache_reset();
@@ -141,8 +147,25 @@ final class Atualizador
         } finally {
             self::esvaziar($dir);
             @rmdir($dir);
+            @unlink(TB_RAIZ . self::PROGRESSO);
             flock($trava, LOCK_UN);
             fclose($trava);
+        }
+    }
+
+    /** Quanto já foi, para a barra do painel. @return array{pct:int,etapa:string}|null */
+    public static function progresso(): ?array
+    {
+        $p = json_decode((string) @file_get_contents(TB_RAIZ . self::PROGRESSO), true);
+        return is_array($p) ? $p : null;
+    }
+
+    private static function anotar(int $pct, string $etapa): void
+    {
+        static $antes = null;
+        if ($antes !== [$pct, $etapa]) {
+            $antes = [$pct, $etapa];
+            @file_put_contents(TB_RAIZ . self::PROGRESSO, json_encode(['pct' => $pct, 'etapa' => $etapa]), LOCK_EX);
         }
     }
 
@@ -181,15 +204,16 @@ final class Atualizador
     }
 
     /** Devolve o conteúdo ou, com $destino, grava em arquivo. */
-    private static function baixar(string $url, int $max, ?string $destino = null): string
+    private static function baixar(string $url, int $max, ?string $destino = null, ?\Closure $aviso = null): string
     {
         $saida = fopen($destino ?? 'php://temp', 'w+b');
         if (!$saida) {
             throw new \RuntimeException('Não consegui gravar o arquivo baixado.');
         }
         $total = 0;
-        $guardar = function (string $parte) use ($saida, $max, &$total): bool {
+        $guardar = function (string $parte) use ($saida, $max, $aviso, &$total): bool {
             $total += strlen($parte);
+            $aviso && $aviso($total);
             return $total <= $max && fwrite($saida, $parte) === strlen($parte);
         };
         $falha = 'Esta hospedagem não conseguiu baixar do GitHub';
@@ -233,6 +257,7 @@ final class Atualizador
         }
         $lista = [];
         for ($i = 0; $i < $z->numFiles; $i++) {
+            self::anotar(55 + (int) (25 * $i / $z->numFiles), 'Conferindo os arquivos');
             $s = $z->statIndex($i);
             $nome = $s['name'];
             if (str_ends_with($nome, '/')) {

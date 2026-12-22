@@ -156,5 +156,6 @@ export const api = {
   },
   versao: () => req<Versao>("GET", "/versao"),
   versaoAgora: () => req<Versao>("GET", "/versao?agora=1"),
+  progressoAtualizacao: () => req<{ progresso: { pct: number; etapa: string } | null }>("GET", "/atualizar"),
   atualizar: () => req<{ versao: string; trocados: number }>("POST", "/atualizar"),
 }

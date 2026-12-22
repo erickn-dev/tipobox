@@ -147,3 +147,8 @@
 .prosa-editor .midia-selecionada > img, .prosa-editor .midia-selecionada > div:first-child { outline: 2px solid var(--ring); outline-offset: 2px; }
 .prosa-editor .midia-no + .midia-no { margin-top: 0.875rem; }
 .prosa-editor p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--muted-foreground); float: left; height: 0; pointer-events: none; }
+
+/* Carregando (components/giro.tsx): o anel fica parado e o traço corre por ele. Sem rotação, não há eixo para sair do centro. */
+@keyframes giro { to { stroke-dashoffset: -100; } }
+.giro-traco { animation: giro 0.9s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .giro-traco { animation-duration: 2.4s; } }

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react"
-import { ImagePlusIcon, Loader2Icon, XIcon } from "lucide-react"
+import { ImagePlusIcon, XIcon } from "lucide-react"
+import { Giro } from "@/components/giro"
 import { toast } from "sonner"
 import { api, ErroApi } from "@/lib/api"
 import { ajustarImagem, type Ajuste } from "@/lib/ajustar-imagem"
@@ -46,7 +47,7 @@ export function CampoImagem({ valor, onChange, ajuste }: { valor: string | null;
         </div>
       ) : null}
       <Button type="button" variant="outline" onClick={() => input.current?.click()} disabled={enviando}>
-        {enviando ? <Loader2Icon className="animate-spin" /> : <ImagePlusIcon />}
+        {enviando ? <Giro /> : <ImagePlusIcon />}
         {valor ? "Trocar" : "Enviar imagem"}
       </Button>
       <input
@@ -87,7 +88,7 @@ export function CampoGaleria({ valor, onChange }: { valor: string[]; onChange: (
         </div>
       )}
       <Button type="button" variant="outline" onClick={() => input.current?.click()} disabled={enviando}>
-        {enviando ? <Loader2Icon className="animate-spin" /> : <ImagePlusIcon />} Adicionar imagens
+        {enviando ? <Giro /> : <ImagePlusIcon />} Adicionar imagens
       </Button>
       <input
         ref={input}
