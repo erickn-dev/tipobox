@@ -4,73 +4,79 @@
 
 # TipoBox
 
-Sites em PHP que o dono consegue editar sozinho
+PHP websites your clients can edit themselves
 
-[![Versão](https://img.shields.io/github/v/release/erickn-dev/tipobox?label=vers%C3%A3o&color=171717)](https://github.com/erickn-dev/tipobox/releases/latest)
+[![Version](https://img.shields.io/github/v/release/erickn-dev/tipobox?label=version&color=171717)](https://github.com/erickn-dev/tipobox/releases/latest)
 ![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
-![SQLite ou MySQL](https://img.shields.io/badge/banco-SQLite%20ou%20MySQL-4479A1)
+![SQLite or MySQL](https://img.shields.io/badge/database-SQLite%20or%20MySQL-4479A1)
+
+**[Website](https://erickn-dev.github.io/tipobox/)**
+
+English · [Português](README.pt-BR.md)
 
 </div>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/imagens/editor-dark.png">
-  <img src=".github/imagens/editor-light.png" alt="Editor de página: seções à esquerda, prévia do site à direita">
+  <img src=".github/imagens/editor-light.png" alt="Page editor: sections on the left, site preview on the right">
 </picture>
 
-O desenvolvedor cria o visual e define o que pode ser editado. O dono do site entra em `/tb-admin` e troca textos, fotos e a ordem das seções, vendo o resultado antes de publicar.
+The developer builds the design and decides what can be edited. The site owner logs in at `/tb-admin` and changes text, photos and the order of the sections, seeing the result before publishing.
 
-A hospedagem só precisa de PHP. O painel já vai compilado e o banco pode ser um arquivo SQLite.
+Hosting only needs PHP. The panel comes already built, and the database can be a single SQLite file.
 
-## Como começar
+## Getting started
 
-Baixe a [Central TipoBox](https://github.com/erickn-dev/tipobox-central), o app para Windows e Linux que cria os sites a partir de um modelo, edita e gera o zip para a hospedagem. Este repositório é o que vai dentro de cada site.
+Download [TipoBox Central](https://github.com/erickn-dev/tipobox-central), the Windows and Linux app that creates sites from a template, edits them and generates the zip for your hosting. This repository is what goes inside each site.
 
-## O que tem
+The interface of the panel and of the app is in Portuguese.
+
+## What it has
 
 | | |
 |---|---|
-| **Editor de página** | Arrastar, ocultar, adicionar e editar seções, com prévia ao lado |
-| **Conteúdo sob medida** | Cada site define os próprios tipos: produtos, palestrantes, posts, perguntas |
-| **Arquivo** | O que é apagado fica guardado e pode voltar para o mesmo lugar |
-| **Usuários** | Contas de suporte e de cliente, com permissões diferentes |
-| **Atualização com um clique** | O painel avisa, confere a assinatura e troca só o que mudou |
-| **SEO e redes sociais** | Título, descrição, ícone e imagem de compartilhamento, com prévia. Sitemap e RSS |
+| **Page editor** | Drag, hide, add and edit sections, with the preview alongside |
+| **Content that fits** | Each site defines its own types: products, speakers, posts, questions |
+| **Archive** | Deleted items are kept and can go back to the same place |
+| **Users** | Support and client accounts, with different permissions |
+| **One-click updates** | The panel lets you know, checks the signature and replaces only what changed |
+| **SEO and social media** | Title, description, icon and sharing image, with a preview. Sitemap and RSS |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/imagens/usuarios-dark.png">
-  <img src=".github/imagens/usuarios-light.png" alt="Tela de usuários, com quem tem acesso ao painel">
+  <img src=".github/imagens/usuarios-light.png" alt="Users screen, showing who has access to the panel">
 </picture>
 
-## Como funciona
+## How it works
 
 ```mermaid
 flowchart LR
-  dono(Dono do site) --> painel["/tb-admin<br>React"]
+  dono(Site owner) --> painel["/tb-admin<br>React"]
   painel --> api["/api<br>PHP"]
-  api --> banco[(SQLite ou MySQL)]
-  visita(Visitante) --> tema["Tema<br>PHP"]
+  api --> banco[(SQLite or MySQL)]
+  visita(Visitor) --> tema["Theme<br>PHP"]
   tema --> banco
 ```
 
-O visitante recebe HTML pronto, sem depender do React nem da API.
+Visitors get ready-made HTML that does not depend on React or the API.
 
-### Uma seção editável
+### An editable section
 
-O tema declara os campos em `tema/blocos.php`:
+The theme declares the fields in `tema/blocos.php`:
 
 ```php
 'chamada' => [
-    'nome' => 'Chamada',
+    'nome' => 'Call to action',
     'icone' => 'megaphone',
     'campos' => [
-        ['nome' => 'titulo', 'rotulo' => 'Título', 'tipo' => 'texto', 'padrao' => 'Vamos conversar?'],
-        ['nome' => 'link', 'rotulo' => 'Botão', 'tipo' => 'link'],
+        ['nome' => 'titulo', 'rotulo' => 'Title', 'tipo' => 'texto', 'padrao' => 'Shall we talk?'],
+        ['nome' => 'link', 'rotulo' => 'Button', 'tipo' => 'link'],
     ],
 ],
 ```
 
-E desenha em `tema/secoes/chamada.php`. O formulário no painel aparece sozinho.
+And renders them in `tema/secoes/chamada.php`. The form in the panel appears on its own.
 
 ```php
 <section>
@@ -78,25 +84,27 @@ E desenha em `tema/secoes/chamada.php`. O formulário no painel aparece sozinho.
 </section>
 ```
 
-## Pastas
+Folder, function and field names are in Portuguese: `campos` are fields, `rotulo` is the label, `padrao` is the default value.
 
-| Aqui | No site | O que é |
+## Folders
+
+| Here | In the site | What it is |
 |---|---|---|
-| [`nucleo/`](nucleo) | `tipobox/` | API, login, banco com Doctrine, blocos e atualizador |
-| [`painel/`](painel) | `tb-admin/` | Painel em React, TypeScript, TanStack Router e shadcn/ui |
+| [`nucleo/`](nucleo) | `tipobox/` | API, login, database with Doctrine, blocks and updater |
+| [`painel/`](painel) | `tb-admin/` | Panel in React, TypeScript, TanStack Router and shadcn/ui |
 
-O tema, o conteúdo e a configuração são de cada site e não ficam neste repositório.
+The theme, content and configuration belong to each site and are not kept in this repository.
 
-## Atualizações
+## Updates
 
-As versões saem em [Releases](https://github.com/erickn-dev/tipobox/releases). Quando há uma nova, o suporte vê o botão no pé do menu do painel. Ao clicar, o site:
+Versions are published in [Releases](https://github.com/erickn-dev/tipobox/releases). When there is a new one, support accounts see the button at the bottom of the panel menu. After a click, the site:
 
-1. baixa a versão (se a hospedagem não alcança o GitHub, o navegador baixa e entrega ao site) e confere a assinatura Ed25519 e o tamanho do arquivo;
-2. guarda uma cópia do banco, se for SQLite;
-3. troca só os arquivos diferentes e, se a troca falhar, volta ao que era.
+1. downloads the version (if the hosting cannot reach GitHub, the browser downloads it and hands it to the site) and checks the Ed25519 signature and the file size;
+2. keeps a copy of the database, if it is SQLite;
+3. replaces only the files that differ and, if that fails, goes back to how it was.
 
-Tema, textos, fotos, senhas e `.htaccess` não são alterados.
+Theme, text, photos, passwords and `.htaccess` are not changed.
 
-## Licença
+## License
 
 [MIT](LICENSE)
