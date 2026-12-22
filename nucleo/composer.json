@@ -1,0 +1,29 @@
+{
+  "name": "tipobox/nucleo",
+  "description": "Núcleo do TipoBox",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": ">=8.2",
+    "doctrine/orm": "^3.3",
+    "doctrine/dbal": "^4.2",
+    "doctrine/migrations": "^3.8",
+    "symfony/cache": "^7.2",
+    "league/commonmark": "^2.6"
+  },
+  "autoload": {
+    "psr-4": {
+      "TipoBox\\": "src/"
+    },
+    "files": [
+      "funcoes.php"
+    ]
+  },
+  "config": {
+    "platform": {
+      "php": "8.2.0"
+    },
+    "optimize-autoloader": true,
+    "sort-packages": true
+  }
+}

@@ -1,0 +1,100 @@
+import { useRef, useState } from "react"
+import { ImagePlusIcon, Loader2Icon, XIcon } from "lucide-react"
+import { toast } from "sonner"
+import { api, ErroApi } from "@/lib/api"
+import { Button } from "@/components/ui/button"
+
+function useEnvio() {
+  const [enviando, setEnviando] = useState(false)
+  async function enviar(arquivo: File): Promise<string | null> {
+    setEnviando(true)
+    try {
+      return (await api.enviarMidia(arquivo)).midia.url
+    } catch (err) {
+      toast.error(err instanceof ErroApi ? err.message : "Falha no envio.")
+      return null
+    } finally {
+      setEnviando(false)
+    }
+  }
+  return { enviando, enviar }
+}
+
+export function CampoImagem({ valor, onChange }: { valor: string | null; onChange: (v: string | null) => void }) {
+  const input = useRef<HTMLInputElement>(null)
+  const { enviando, enviar } = useEnvio()
+
+  return (
+    <div className="flex items-start gap-3">
+      {valor ? (
+        <div className="relative">
+          <img src={valor} alt="" className="h-28 w-44 rounded-lg border object-cover" />
+          <Button type="button" size="icon-xs" variant="secondary" className="absolute top-1 right-1" onClick={() => onChange(null)} aria-label="Remover imagem">
+            <XIcon />
+          </Button>
+        </div>
+      ) : null}
+      <Button type="button" variant="outline" onClick={() => input.current?.click()} disabled={enviando}>
+        {enviando ? <Loader2Icon className="animate-spin" /> : <ImagePlusIcon />}
+        {valor ? "Trocar" : "Enviar imagem"}
+      </Button>
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+        className="hidden"
+        onChange={async (e) => {
+          const f = e.target.files?.[0]
+          e.target.value = ""
+          if (f) {
+            const url = await enviar(f)
+            if (url) onChange(url)
+          }
+        }}
+      />
+    </div>
+  )
+}
+
+export function CampoGaleria({ valor, onChange }: { valor: string[]; onChange: (v: string[]) => void }) {
+  const input = useRef<HTMLInputElement>(null)
+  const { enviando, enviar } = useEnvio()
+
+  return (
+    <div className="space-y-3">
+      {valor.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {valor.map((url, i) => (
+            <div key={url + i} className="relative">
+              <img src={url} alt="" className="h-24 w-24 rounded-lg border object-cover" />
+              <Button type="button" size="icon-xs" variant="secondary" className="absolute top-1 right-1"
+                onClick={() => onChange(valor.filter((_, j) => j !== i))} aria-label="Remover">
+                <XIcon />
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+      <Button type="button" variant="outline" onClick={() => input.current?.click()} disabled={enviando}>
+        {enviando ? <Loader2Icon className="animate-spin" /> : <ImagePlusIcon />} Adicionar imagens
+      </Button>
+      <input
+        ref={input}
+        type="file"
+        multiple
+        accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+        className="hidden"
+        onChange={async (e) => {
+          const arquivos = Array.from(e.target.files ?? [])
+          e.target.value = ""
+          const novas: string[] = []
+          for (const f of arquivos) {
+            const url = await enviar(f)
+            if (url) novas.push(url)
+          }
+          if (novas.length) onChange([...valor, ...novas])
+        }}
+      />
+    </div>
+  )
+}

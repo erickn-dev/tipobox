@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .caixa{fill:#171717}.letra{stroke:#fff}
+    @media (prefers-color-scheme: dark){.caixa{fill:#fafafa}.letra{stroke:#171717}}
+  </style>
+  <rect class="caixa" width="32" height="32" rx="7"/>
+  <path class="letra" d="M9 10h14M16 10v13" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+</svg>

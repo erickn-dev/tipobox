@@ -1,0 +1,31 @@
+# TipoBox
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Validação do certificado SSL: passa direto
+  RewriteRule ^\.well-known/ - [L]
+
+  # Sempre https, menos no computador local. Reconhece https direto ou atrás de proxy
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=302]
+
+  # Segredos e internos nunca são servidos
+  RewriteRule ^(config\.php|tipobox\.json|instalacao\.json|conteudo\.json|conteudo-inicial\.json|\.instalando|cache/|dados/|tipobox/|tema/.*\.php$|backup/) - [F,L]
+
+  # Painel (SPA) em /tb-admin: arquivo existente ou cai no tb-admin/index.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^tb-admin(/.*)?$ tb-admin/index.html [L]
+
+  # Arquivo que existe é servido direto (assets do tema, uploads)
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [L]
+
+  # O resto vai para o TipoBox
+  RewriteRule ^ index.php [L,QSA]
+</IfModule>
+

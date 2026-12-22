@@ -1,0 +1,147 @@
+// Cliente da API do TipoBox (PHP, mesmo domínio). Sessão por cookie + token CSRF.
+
+export type TipoCampo =
+  | "texto" | "texto_longo" | "markdown" | "imagem" | "galeria"
+  | "link" | "numero" | "data" | "sim_nao" | "opcao"
+
+export interface Campo {
+  nome: string
+  rotulo?: string
+  tipo: TipoCampo
+  obrigatorio?: boolean
+  ajuda?: string
+  opcoes?: string[]
+}
+
+export interface Tipo {
+  id: string
+  nome: string
+  singular?: string
+  icone?: string
+  pagina?: boolean
+  rota?: string
+  /** Tipo com um item só (ex.: "Topo do site") */
+  unico?: boolean
+  campos: Campo[]
+}
+
+export interface Item {
+  id: number
+  tipo: string
+  slug: string
+  titulo: string
+  campos: Record<string, unknown>
+  publicado: boolean
+  ordem: number
+  seo: { titulo: string | null; descricao: string | null; imagem: string | null }
+  criado_em: string
+  atualizado_em: string
+  publicado_em: string | null
+}
+
+export interface Usuario { id: number; email: string; nome: string; papel: "suporte" | "cliente" }
+/** Conta com acesso ao painel; os "pode_" já vêm decididos para quem está logado */
+export interface Conta extends Usuario { criado_em: string; ultimo_login: string | null; pode_editar: boolean; pode_remover: boolean }
+export interface DadosConta { nome: string; email: string; senha: string; papel?: Usuario["papel"]; senha_atual?: string }
+export interface Sessao {
+  logado: boolean
+  usuario: Usuario | null
+  csrf: string
+  versao: string
+  /** Sem conta de cliente ainda: mostra o "Primeiro acesso" (com ou sem código de convite) */
+  primeiro_acesso: { pede_codigo: boolean } | null
+}
+/** Seção da página (tema/blocos.php) */
+export interface DefBloco {
+  tipo: string
+  nome: string
+  icone: string
+  descricao: string
+  unico: boolean
+  campos: Campo[]
+  /** Tipos de conteúdo que a seção mostra. Único: edita ali mesmo. Lista: vai para a tela do tipo. */
+  conteudo: Array<{ tipo: string; unico: boolean; campos: string[] | null }>
+}
+export interface Bloco { id: string; tipo: string; oculto: boolean; campos: Record<string, unknown> }
+export interface Unico { titulo: string; campos: Record<string, unknown> }
+export interface PaginaBlocos {
+  pagina: { id: string; nome: string; rota: string }
+  versao: string
+  catalogo: DefBloco[]
+  blocos: Bloco[]
+  unicos: Record<string, Unico>
+  arquivadas: SecaoArquivada[]
+}
+/** Seção apagada, com o lugar que ocupava na página */
+export interface SecaoArquivada { posicao: number; bloco: Bloco }
+/** O que foi apagado e pode voltar */
+export interface Arquivado { id: number; origem: "item" | "secao"; titulo: string; onde: string; icone: string | null; arquivado_em: string }
+export interface RascunhoPagina { blocos: Bloco[]; unicos: Record<string, Unico> }
+
+export interface InfoSite {
+  site: { nome: string; url: string; descricao?: string }
+  tipos: Tipo[]
+  /** Páginas com seções editáveis (vazio quando o tema não tem tema/blocos.php) */
+  paginas: Array<{ id: string; nome: string; rota: string }>
+  versao: string
+}
+export interface Versao { atual: string; ultima: string | null; changelog: string | null; disponivel: boolean; erro: string | null }
+export interface Midia { id: number; url: string; nome: string }
+
+export class ErroApi extends Error {
+  constructor(public status: number, message: string, public erros: Record<string, string> = {}) {
+    super(message)
+  }
+}
+
+let csrf = ""
+
+async function req<T>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {
+  const ehForm = corpo instanceof FormData
+  const r = await fetch("/api" + caminho, {
+    method: metodo,
+    credentials: "same-origin",
+    headers: {
+      Accept: "application/json",
+      ...(corpo && !ehForm ? { "Content-Type": "application/json" } : {}),
+      ...(metodo !== "GET" ? { "X-CSRF-Token": csrf } : {}),
+    },
+    body: corpo === undefined ? undefined : ehForm ? corpo : JSON.stringify(corpo),
+  })
+  const dados = await r.json().catch(() => ({}))
+  if (typeof dados?.csrf === "string") csrf = dados.csrf
+  if (!r.ok) throw new ErroApi(r.status, dados?.erro ?? "Erro " + r.status, dados?.erros ?? {})
+  return dados as T
+}
+
+export const api = {
+  sessao: () => req<Sessao>("GET", "/sessao"),
+  login: (email: string, senha: string) => req<Sessao>("POST", "/login", { email, senha }),
+  logout: () => req<Sessao>("POST", "/logout"),
+  primeiroAcesso: (dados: { nome: string; email: string; senha: string; codigo: string }) => req<Sessao>("POST", "/primeiro-acesso", dados),
+  site: () => req<InfoSite>("GET", "/site"),
+  itens: (tipo: string) => req<{ itens: Item[] }>("GET", "/itens?tipo=" + encodeURIComponent(tipo)),
+  item: (id: number) => req<{ item: Item }>("GET", "/itens/" + id),
+  criar: (dados: Partial<Item> & { tipo: string }) => req<{ item: Item }>("POST", "/itens", dados),
+  salvar: (id: number, dados: Partial<Item>) => req<{ item: Item }>("PUT", "/itens/" + id, dados),
+  /** Sai do site e vai para o arquivo */
+  apagar: (id: number) => req<{ ok: true }>("DELETE", "/itens/" + id),
+  usuarios: () => req<{ usuarios: Conta[] }>("GET", "/usuarios"),
+  criarUsuario: (dados: DadosConta) => req<{ usuarios: Conta[] }>("POST", "/usuarios", dados),
+  salvarUsuario: (id: number, dados: DadosConta) => req<{ usuarios: Conta[] }>("PUT", "/usuarios/" + id, dados),
+  removerUsuario: (id: number) => req<{ usuarios: Conta[] }>("DELETE", "/usuarios/" + id),
+  arquivo: () => req<{ arquivo: Arquivado[] }>("GET", "/arquivo"),
+  restaurar: (id: number) => req<{ ok: true }>("POST", "/arquivo/" + id + "/restaurar"),
+  apagarDeVez: (id: number) => req<{ ok: true }>("DELETE", "/arquivo/" + id),
+  pagina: (id: string) => req<PaginaBlocos>("GET", "/paginas/" + id),
+  publicarPagina: (id: string, dados: RascunhoPagina & { versao: string }) => req<PaginaBlocos>("PUT", "/paginas/" + id, dados),
+  previaPagina: (id: string, dados: RascunhoPagina) => req<{ html: string }>("POST", "/paginas/" + id + "/previa", dados),
+  enviarMidia: (arquivo: File) => {
+    const f = new FormData()
+    f.append("arquivo", arquivo)
+    return req<{ midia: Midia }>("POST", "/midias", f)
+  },
+  versao: () => req<Versao>("GET", "/versao"),
+  versaoAgora: () => req<Versao>("GET", "/versao?agora=1"),
+  atualizar: () => req<{ versao: string; trocados: number }>("POST", "/atualizar"),
+}
