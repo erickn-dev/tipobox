@@ -115,7 +115,30 @@ export class ErroApi extends Error {
 
 let csrf = ""
 
-async function req<T>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {
+/**
+ * Hospedagem grátis (InfinityFree) às vezes responde, no lugar da API, uma página que grava um cookie e recarrega.
+ * O fetch não roda essa página; um iframe escondido roda, e o pedido pode ser repetido (ele nem chegou ao site).
+ */
+const ehVerificacao = (html: string) => html.includes("/aes.js") || html.includes("__test=")
+let verificando: Promise<void> | null = null
+function passarVerificacao(): Promise<void> {
+  return (verificando ??= new Promise<void>((pronto) => {
+    const q = document.createElement("iframe")
+    const fim = () => { clearTimeout(limite); q.remove(); verificando = null; pronto() }
+    const limite = setTimeout(fim, 8000)
+    q.hidden = true
+    q.onload = () => {
+      try {
+        if (ehVerificacao(q.contentDocument!.documentElement.innerHTML)) return // vai recarregar já com o cookie
+      } catch { /* a página final não deixa ler: já passou */ }
+      fim()
+    }
+    q.src = "/api/sessao"
+    document.body.append(q)
+  }))
+}
+
+async function req<T>(metodo: string, caminho: string, corpo?: unknown, repetido = false): Promise<T> {
   const ehForm = corpo instanceof FormData
   const r = await fetch("/api" + caminho, {
     method: metodo,
@@ -127,7 +150,18 @@ async function req<T>(metodo: string, caminho: string, corpo?: unknown): Promise
     },
     body: corpo === undefined ? undefined : ehForm ? corpo : JSON.stringify(corpo),
   })
-  const dados = await r.json().catch(() => ({}))
+  const texto = await r.text()
+  let dados
+  try {
+    dados = JSON.parse(texto)
+  } catch {
+    if (!repetido && ehVerificacao(texto)) {
+      await passarVerificacao()
+      return req(metodo, caminho, corpo, true)
+    }
+    // Página da hospedagem no lugar dos dados: seguir em frente quebraria a tela mais adiante
+    if (r.ok) throw new ErroApi(502, "A hospedagem não entregou os dados do site. Espere um instante e tente de novo.")
+  }
   if (typeof dados?.csrf === "string") csrf = dados.csrf
   if (!r.ok) throw new ErroApi(r.status, dados?.erro ?? "Erro " + r.status, dados?.erros ?? {}, dados?.sem_conexao === true)
   return dados as T

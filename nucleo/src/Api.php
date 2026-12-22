@@ -236,6 +236,7 @@ final class Api
         if (Auth::exigir()->papel !== Entidade\Usuario::SUPORTE) {
             return ['atual' => TB_VERSAO, 'ultima' => null, 'changelog' => null, 'disponivel' => false, 'erro' => null];
         }
+        session_write_close(); // o GitHub pode demorar: não segura as outras telas do painel
         return ['atual' => TB_VERSAO] + ($metodo === 'POST'
             ? Atualizador::informar((string) (Http::corpo()['versao'] ?? ''))
             : Atualizador::ultimaVersao(isset($_GET['agora'])));

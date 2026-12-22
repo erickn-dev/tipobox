@@ -148,7 +148,7 @@ function Editor() {
                 bloco={aberto}
                 def={def(aberto)}
                 rascunho={rascunho}
-                listas={base.listas}
+                listas={base.listas ?? {}}
                 erros={erros}
                 onOrdem={(tipo, ids) => mudar((r) => ({ ...r, ordens: { ...r.ordens, [tipo]: ids } }))}
                 onBloco={(nome, v) => mudarBlocos((l) => l.map((b) => (b.id === aberto.id ? { ...b, campos: { ...b.campos, [nome]: v } } : b)))}

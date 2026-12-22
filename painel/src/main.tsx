@@ -5,6 +5,7 @@ import { RouterProvider, createRouter } from "@tanstack/react-router"
 import { ThemeProvider } from "next-themes"
 import { routeTree } from "./routeTree.gen"
 import { Carregando } from "@/components/carregando"
+import { TelaErro } from "@/components/tela-erro"
 import "./index.css"
 
 const queryClient = new QueryClient({
@@ -18,6 +19,7 @@ const router = createRouter({
   defaultPreload: "intent",
   // Enquanto a sessão, o site ou um item carregam, mostra o carregando em vez de tela branca
   defaultPendingComponent: () => <Carregando />,
+  defaultErrorComponent: TelaErro,
   defaultPendingMs: 150,
   defaultPendingMinMs: 300,
 })
