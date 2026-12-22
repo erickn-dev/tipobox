@@ -87,7 +87,7 @@ O tema, o conteúdo e a configuração são de cada site e não ficam neste repo
 
 As versões saem em [Releases](https://github.com/erickn-dev/tipobox/releases). Quando há uma nova, o suporte vê o botão no pé do menu do painel. Ao clicar, o site:
 
-1. baixa a versão e confere a assinatura Ed25519 e o tamanho do arquivo;
+1. baixa a versão (se a hospedagem não alcança o GitHub, o navegador baixa e entrega ao site) e confere a assinatura Ed25519 e o tamanho do arquivo;
 2. guarda uma cópia do banco, se for SQLite;
 3. troca só os arquivos diferentes e, se a troca falhar, volta ao que era.
 

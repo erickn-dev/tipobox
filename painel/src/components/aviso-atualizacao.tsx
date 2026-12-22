@@ -2,9 +2,8 @@ import { useEffect, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { DownloadIcon, RefreshCwIcon } from "lucide-react"
 import { toast } from "sonner"
-import { api } from "@/lib/api"
 import { qSessao, qVersao } from "@/lib/consultas"
-import { acabouDeAtualizar, atualizar, useAtualizacao } from "@/lib/atualizacao"
+import { acabouDeAtualizar, atualizar, consultarVersao, useAtualizacao } from "@/lib/atualizacao"
 import { Giro } from "@/components/giro"
 import { BarraAtualizacao } from "@/components/barra-atualizacao"
 import { Button } from "@/components/ui/button"
@@ -28,7 +27,7 @@ export function AvisoAtualizacao() {
   async function procurar() {
     setProcurando(true)
     try {
-      const v = await api.versaoAgora()
+      const v = await consultarVersao(true)
       qc.setQueryData(qVersao.queryKey, v)
       if (v.erro) toast.error(v.erro)
       else if (!v.disponivel) toast.success("O TipoBox está na última versão.")
@@ -51,7 +50,6 @@ export function AvisoAtualizacao() {
       </div>
     )
   }
-  const ultima = data.ultima
   return (
     <Dialog>
       <DialogTrigger render={<Button variant="outline" size="sm" className="w-full justify-start" />}>
@@ -65,7 +63,7 @@ export function AvisoAtualizacao() {
         <pre className="max-h-72 overflow-auto rounded-md bg-muted p-3 font-sans text-sm whitespace-pre-wrap">{data.changelog || "Sem notas."}</pre>
         <BarraAtualizacao />
         <DialogFooter>
-          <Button onClick={() => atualizar(ultima)} disabled={andando}><DownloadIcon /> {andando ? "Atualizando…" : "Atualizar agora"}</Button>
+          <Button onClick={() => atualizar(data)} disabled={andando}><DownloadIcon /> {andando ? "Atualizando…" : "Atualizar agora"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

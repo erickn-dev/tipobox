@@ -1,5 +1,50 @@
 import { useSyncExternalStore } from "react"
-import { api, ErroApi } from "./api"
+import { api, ErroApi, type Versao } from "./api"
+
+/**
+ * Cópia da última versão que o navegador consegue ler. Serve quando a hospedagem não alcança o GitHub:
+ * o navegador baixa e entrega ao site, que confere a assinatura do mesmo jeito.
+ */
+const ESPELHO = "https://raw.githubusercontent.com/erickn-dev/tipobox/lancamento/"
+
+class FalhaAoBaixar extends Error {
+  message = "Nem o site nem o navegador conseguiram baixar a versão nova. Nada mudou. Tente de novo em alguns minutos."
+}
+
+async function doEspelho(arquivo: string) {
+  const r = await fetch(ESPELHO + arquivo, { cache: "no-store" }).catch(() => null)
+  if (!r?.ok) throw new FalhaAoBaixar()
+  return r
+}
+
+/** Versão mais nova: pelo servidor ou, se ele não conseguir, pelo navegador. */
+export async function consultarVersao(agora = false): Promise<Versao> {
+  const v = await (agora ? api.versaoAgora() : api.versao())
+  if (!v.erro) return v
+  try {
+    return await api.informarVersao(await (await doEspelho("versao.json")).text())
+  } catch {
+    return v
+  }
+}
+
+async function pelaMaoDoNavegador(): Promise<string> {
+  const json = await (await doEspelho("versao.json")).text()
+  const { versao, tamanho } = JSON.parse(json) as { versao: string; tamanho: number }
+  const leitor = (await doEspelho("tipobox-" + versao + ".zip")).body!.getReader()
+  const partes: Uint8Array<ArrayBuffer>[] = []
+  let lidos = 0
+  for (;;) {
+    const { done, value } = await leitor.read().catch(() => { throw new FalhaAoBaixar() })
+    if (done) break
+    partes.push(value)
+    lidos += value.length
+    avancar(5 + Math.round(40 * Math.min(1, lidos / tamanho)), "Baixando pelo navegador")
+  }
+  avancar(48, "Enviando ao site")
+  await api.enviarVersao(json, new Blob(partes, { type: "application/zip" }))
+  return versao
+}
 
 /** Andamento da atualização. Fica fora dos componentes: continua se a pessoa trocar de tela. */
 interface Estado { andando: boolean; pct: number; etapa: string; erro: string | null }
@@ -10,6 +55,11 @@ const ouvintes = new Set<() => void>()
 function mudar(parte: Partial<Estado>) {
   estado = { ...estado, ...parte }
   ouvintes.forEach((f) => f())
+}
+
+/** A barra nunca volta */
+function avancar(pct: number, etapa: string) {
+  if (pct >= estado.pct) mudar({ pct, etapa })
 }
 
 export function useAtualizacao() {
@@ -27,7 +77,8 @@ export function acabouDeAtualizar(): string | null {
   return v
 }
 
-export async function atualizar(versao: string) {
+export async function atualizar({ ultima, via }: Versao) {
+  let versao = ultima ?? ""
   if (estado.andando) return
   mudar({ andando: true, pct: 0, etapa: "Começando", erro: null })
   window.addEventListener("beforeunload", segurar)
@@ -37,16 +88,24 @@ export async function atualizar(versao: string) {
       await esperar(700)
       // No meio da troca o site pode falhar por um instante: tenta de novo na próxima
       const r = await api.progressoAtualizacao().catch(() => null)
-      if (baixando && r?.progresso && r.progresso.pct >= estado.pct) mudar(r.progresso)
+      if (baixando && r?.progresso) avancar(r.progresso.pct, r.progresso.etapa)
     }
   }
   void acompanhar()
   try {
     try {
-      await api.atualizar()
+      if (via === "navegador") versao = await pelaMaoDoNavegador()
+      else {
+        try {
+          await api.atualizar()
+        } catch (e) {
+          if (!(e instanceof ErroApi && e.semConexao)) throw e
+          versao = await pelaMaoDoNavegador()
+        }
+      }
     } catch (e) {
       // Recusa do servidor é erro. Conexão que caiu não: ele pode ter continuado sozinho
-      if (e instanceof ErroApi && e.status < 500) throw e
+      if (e instanceof FalhaAoBaixar || (e instanceof ErroApi && e.status < 500)) throw e
     }
     baixando = false
     mudar({ pct: Math.max(estado.pct, 95), etapa: "Concluindo" })

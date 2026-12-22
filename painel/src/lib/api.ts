@@ -85,7 +85,7 @@ export interface InfoSite {
   paginas: Array<{ id: string; nome: string; rota: string }>
   versao: string
 }
-export interface Versao { atual: string; ultima: string | null; changelog: string | null; disponivel: boolean; erro: string | null }
+export interface Versao { atual: string; ultima: string | null; changelog: string | null; disponivel: boolean; erro: string | null; via?: "navegador" }
 export interface Configuracoes {
   valores: {
     nome: string; email: string; cor: string; icone: string | null; imagem: string | null
@@ -100,7 +100,7 @@ export interface Configuracoes {
 export interface Midia { id: number; url: string; nome: string }
 
 export class ErroApi extends Error {
-  constructor(public status: number, message: string, public erros: Record<string, string> = {}) {
+  constructor(public status: number, message: string, public erros: Record<string, string> = {}, public semConexao = false) {
     super(message)
   }
 }
@@ -121,7 +121,7 @@ async function req<T>(metodo: string, caminho: string, corpo?: unknown): Promise
   })
   const dados = await r.json().catch(() => ({}))
   if (typeof dados?.csrf === "string") csrf = dados.csrf
-  if (!r.ok) throw new ErroApi(r.status, dados?.erro ?? "Erro " + r.status, dados?.erros ?? {})
+  if (!r.ok) throw new ErroApi(r.status, dados?.erro ?? "Erro " + r.status, dados?.erros ?? {}, dados?.sem_conexao === true)
   return dados as T
 }
 
@@ -156,6 +156,14 @@ export const api = {
   },
   versao: () => req<Versao>("GET", "/versao"),
   versaoAgora: () => req<Versao>("GET", "/versao?agora=1"),
+  /** Entrega ao site o versao.json que o navegador baixou */
+  informarVersao: (json: string) => req<Versao>("POST", "/versao", { versao: json }),
+  enviarVersao: (json: string, zip: Blob) => {
+    const f = new FormData()
+    f.append("versao", json)
+    f.append("zip", zip, "versao.zip")
+    return req<{ versao: string; trocados: number }>("POST", "/atualizar", f)
+  },
   progressoAtualizacao: () => req<{ progresso: { pct: number; etapa: string } | null }>("GET", "/atualizar"),
   atualizar: () => req<{ versao: string; trocados: number }>("POST", "/atualizar"),
 }

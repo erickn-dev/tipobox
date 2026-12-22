@@ -40,7 +40,7 @@ final class Api
                 $rota === '/midias' && $metodo === 'GET' => self::listarMidias(),
                 (bool) preg_match('#^/paginas/([a-z0-9_-]+)$#', $rota, $m) => self::pagina($m[1], $metodo),
                 (bool) preg_match('#^/paginas/([a-z0-9_-]+)/previa$#', $rota, $m) && $metodo === 'POST' => self::previaPagina($m[1]),
-                $rota === '/versao' && $metodo === 'GET' => self::versao(),
+                $rota === '/versao' && in_array($metodo, ['GET', 'POST'], true) => self::versao($metodo),
                 $rota === '/atualizar' && $metodo === 'POST' => self::atualizar(),
                 $rota === '/atualizar' && $metodo === 'GET' => self::progresso(),
                 default => throw new ErroHttp(404, 'Rota da API não encontrada.'),
@@ -220,13 +220,15 @@ final class Api
         return ['html' => Pagina::previa($id, Http::corpo())];
     }
 
-    private static function versao(): array
+    private static function versao(string $metodo): array
     {
         // Atualizar o TipoBox é com o suporte; o cliente não vê
         if (Auth::exigir()->papel !== Entidade\Usuario::SUPORTE) {
             return ['atual' => TB_VERSAO, 'ultima' => null, 'changelog' => null, 'disponivel' => false, 'erro' => null];
         }
-        return ['atual' => TB_VERSAO] + Atualizador::ultimaVersao(isset($_GET['agora']));
+        return ['atual' => TB_VERSAO] + ($metodo === 'POST'
+            ? Atualizador::informar((string) (Http::corpo()['versao'] ?? ''))
+            : Atualizador::ultimaVersao(isset($_GET['agora'])));
     }
 
     private static function progresso(): array
@@ -243,6 +245,13 @@ final class Api
             throw new ErroHttp(403, 'Só o suporte atualiza o TipoBox.');
         }
         session_write_close(); // demora: não segura as outras telas do painel
-        return Atualizador::aplicar();
+        // Vazio: o servidor baixa. Com formulário: o navegador já baixou e mandou
+        if (!str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'multipart/')) {
+            return Atualizador::aplicar();
+        }
+        if (($_FILES['zip']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            throw new ErroHttp(413, 'O arquivo da versão não chegou. O limite de envio desta hospedagem é ' . ini_get('upload_max_filesize') . '.');
+        }
+        return Atualizador::aplicar(['versao' => (string) ($_POST['versao'] ?? ''), 'zip' => (string) $_FILES['zip']['tmp_name']]);
     }
 }

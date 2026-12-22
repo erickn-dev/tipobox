@@ -10,6 +10,9 @@ namespace TipoBox;
  */
 final class Atualizador
 {
+    /** Cópia da última versão num endereço que o navegador também consegue ler (ver o comando lancar). */
+    private const ESPELHO = 'https://raw.githubusercontent.com/' . self::REPO . '/lancamento';
+    private const SEM_CONEXAO = 77;
     private const PROGRESSO = '/cache/.progresso.json';
     public const REPO = 'erickn-dev/tipobox';
     /** Confere que a versão saiu de quem faz o TipoBox. A chave que assina fica só na central. */
@@ -73,13 +76,13 @@ final class Atualizador
         $cacheArq = TB_RAIZ . '/cache/ultima-versao.json';
         if (!$agora && is_file($cacheArq) && filemtime($cacheArq) > time() - 3600) {
             $r = json_decode((string) file_get_contents($cacheArq), true);
-            if (is_array($r) && array_key_exists('erro', $r)) {
+            // Falha de conexão vale só 10 minutos
+            if (is_array($r) && array_key_exists('erro', $r) && (!$r['erro'] || filemtime($cacheArq) > time() - 600)) {
                 return $r;
             }
         }
         try {
-            $v = self::lerVersao();
-            $r = ['ultima' => $v['versao'], 'changelog' => $v['notas'], 'disponivel' => version_compare($v['versao'], TB_VERSAO, '>'), 'erro' => null];
+            $r = self::resumo(self::lerVersao());
         } catch (\Throwable $e) {
             $r = ['ultima' => null, 'changelog' => null, 'disponivel' => false, 'erro' => $e->getMessage()];
         }
@@ -87,11 +90,31 @@ final class Atualizador
         return $r;
     }
 
+    /** A hospedagem não alcança o GitHub: o navegador trouxe o versao.json. A assinatura é conferida aqui do mesmo jeito. */
+    public static function informar(string $json): array
+    {
+        try {
+            $r = self::resumo(self::interpretar($json)) + ['via' => 'navegador'];
+        } catch (\RuntimeException $e) {
+            throw new ErroHttp(422, $e->getMessage());
+        }
+        @file_put_contents(TB_RAIZ . '/cache/ultima-versao.json', json_encode($r));
+        return $r;
+    }
+
+    private static function resumo(array $v): array
+    {
+        return ['ultima' => $v['versao'], 'changelog' => $v['notas'], 'disponivel' => version_compare($v['versao'], TB_VERSAO, '>'), 'erro' => null];
+    }
+
     /**
+     * Com $enviado (versao.json e o caminho do zip), usa o que o navegador mandou em vez de baixar.
+     * @param array{versao:string,zip:string}|null $enviado
+     *
      * Baixa a última versão, confere tudo e só então troca os arquivos que mudaram.
      * Se a troca falhar no meio, volta ao que era. @return array{versao:string,trocados:int}
      */
-    public static function aplicar(): array
+    public static function aplicar(?array $enviado = null): array
     {
         if (is_link(TB_RAIZ . '/tipobox') || is_link(TB_RAIZ . '/tb-admin') || realpath(TB_NUCLEO) !== realpath(TB_RAIZ . '/tipobox')) {
             throw new ErroHttp(409, 'Este é um site de desenvolvimento: ele já usa o código da pasta do projeto.');
@@ -110,7 +133,7 @@ final class Atualizador
         $dir = TB_RAIZ . '/cache/atualizar';
         try {
             self::anotar(2, 'Procurando a versão');
-            $v = self::lerVersao();
+            $v = $enviado ? self::interpretar($enviado['versao']) : self::lerVersao();
             if (!version_compare($v['versao'], TB_VERSAO, '>')) {
                 throw new ErroHttp(409, 'O site já está na última versão.');
             }
@@ -122,8 +145,14 @@ final class Atualizador
                 throw new \RuntimeException('Não consegui criar a pasta temporária.');
             }
             $zipArq = $dir . '/versao.zip';
-            self::baixar(self::base() . "/download/v{$v['versao']}/tipobox-{$v['versao']}.zip", self::MAX_ZIP, $zipArq,
-                fn (int $bytes) => self::anotar(5 + (int) (50 * min(1, $bytes / max(1, $v['tamanho']))), 'Baixando'));
+            if ($enviado) {
+                if (!move_uploaded_file($enviado['zip'], $zipArq)) {
+                    throw new \RuntimeException('Não consegui guardar o arquivo enviado.');
+                }
+            } else {
+                self::baixarDeAlgum(array_column(self::fontes($v['versao']), 'zip'), self::MAX_ZIP, $zipArq,
+                    fn (int $bytes) => self::anotar(5 + (int) (50 * min(1, $bytes / max(1, $v['tamanho']))), 'Baixando'));
+            }
             if (filesize($zipArq) !== $v['tamanho'] || !hash_equals($v['sha256'], (string) hash_file('sha256', $zipArq))) {
                 throw new \RuntimeException('O arquivo baixado chegou incompleto ou diferente do original.');
             }
@@ -143,7 +172,8 @@ final class Atualizador
             throw $e;
         } catch (\Throwable $e) {
             error_log('[tipobox] atualização: ' . $e);
-            throw new ErroHttp(409, 'Não atualizei, o site continua como estava. ' . $e->getMessage());
+            throw new ErroHttp(409, 'Não atualizei, o site continua como estava. ' . $e->getMessage(),
+                ['sem_conexao' => $e->getCode() === self::SEM_CONEXAO]);
         } finally {
             self::esvaziar($dir);
             @rmdir($dir);
@@ -169,16 +199,41 @@ final class Atualizador
         }
     }
 
-    private static function base(): string
+    /** De onde baixar, na ordem de tentativa. @return list<array{versao:string,zip:string}> */
+    private static function fontes(string $v = ''): array
     {
         // Outro endereço só serve para teste: sem a assinatura certa nada é instalado
-        return rtrim((string) Config::get('atualizacoes', 'https://github.com/' . self::REPO . '/releases'), '/');
+        $outro = Config::get('atualizacoes');
+        $base = rtrim((string) ($outro ?? 'https://github.com/' . self::REPO . '/releases'), '/');
+        $f = [['versao' => $base . '/latest/download/versao.json', 'zip' => "{$base}/download/v{$v}/tipobox-{$v}.zip"]];
+        if ($outro === null) {
+            $f[] = ['versao' => self::ESPELHO . '/versao.json', 'zip' => self::ESPELHO . "/tipobox-{$v}.zip"];
+        }
+        return $f;
+    }
+
+    /** Tenta cada endereço até um funcionar. */
+    private static function baixarDeAlgum(array $urls, int $max, ?string $destino = null, ?\Closure $aviso = null): string
+    {
+        foreach ($urls as $url) {
+            try {
+                return self::baixar($url, $max, $destino, $aviso);
+            } catch (\RuntimeException $e) {
+                $erro = $e;
+            }
+        }
+        throw $erro;
     }
 
     /** Lê e confere o versao.json da última Release. @return array{versao:string,php:string,sha256:string,tamanho:int,notas:string} */
     private static function lerVersao(): array
     {
-        $j = json_decode(self::baixar(self::base() . '/latest/download/versao.json', 256 * 1024), true);
+        return self::interpretar(self::baixarDeAlgum(array_column(self::fontes(), 'versao'), 256 * 1024));
+    }
+
+    private static function interpretar(string $json): array
+    {
+        $j = json_decode($json, true);
         if (!is_array($j)) {
             throw new \RuntimeException('Não entendi a resposta do GitHub.');
         }
@@ -225,12 +280,12 @@ final class Atualizador
                 CURLOPT_WRITEFUNCTION => fn ($_, string $parte): int => $guardar($parte) ? strlen($parte) : 0,
             ]);
             if (curl_exec($c) === false) {
-                throw new \RuntimeException($falha . ': ' . curl_error($c) . '.');
+                throw new \RuntimeException($falha . ': ' . curl_error($c) . '.', self::SEM_CONEXAO);
             }
         } else {
             $f = @fopen($url, 'rb', false, stream_context_create(['http' => ['timeout' => 12, 'user_agent' => 'TipoBox']]));
             if (!$f) {
-                throw new \RuntimeException($falha . '.');
+                throw new \RuntimeException($falha . '.', self::SEM_CONEXAO);
             }
             while (!feof($f)) {
                 if (!$guardar((string) fread($f, 65536))) {

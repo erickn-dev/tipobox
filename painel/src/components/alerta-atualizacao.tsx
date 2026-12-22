@@ -18,7 +18,7 @@ export function AlertaAtualizacao() {
           <h2 className="font-medium">{andando ? "Atualizando para a versão " : "Atualização disponível: "}{ultima}</h2>
           {data.changelog && <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">{data.changelog}</p>}
         </div>
-        {!andando && <Button onClick={() => atualizar(ultima)}><DownloadIcon /> {erro ? "Tentar de novo" : "Atualizar agora"}</Button>}
+        {!andando && <Button onClick={() => atualizar(data)}><DownloadIcon /> {erro ? "Tentar de novo" : "Atualizar agora"}</Button>}
       </div>
       {(andando || erro) && <div className="mt-4"><BarraAtualizacao /></div>}
     </section>
