@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { RouterProvider, createRouter } from "@tanstack/react-router"
 import { ThemeProvider } from "next-themes"
 import { routeTree } from "./routeTree.gen"
-import { Carregando } from "@/components/carregando"
+import { EsqueletoTela } from "@/components/esqueleto"
 import { TelaErro } from "@/components/tela-erro"
 import "./index.css"
 
@@ -17,8 +17,8 @@ const router = createRouter({
   basepath: "/tb-admin",
   context: { queryClient },
   defaultPreload: "intent",
-  // Enquanto a sessão, o site ou um item carregam, mostra o carregando em vez de tela branca
-  defaultPendingComponent: () => <Carregando />,
+  // Enquanto a sessão, o site ou um item carregam, mostra o esqueleto em vez de tela branca
+  defaultPendingComponent: EsqueletoTela,
   defaultErrorComponent: TelaErro,
   defaultPendingMs: 150,
   defaultPendingMinMs: 300,
