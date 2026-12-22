@@ -1,9 +1,0 @@
-node_modules
-.output
-.tanstack
-.env
-.env.*
-!.env.example
-dist
-app-dist
-clientes/
