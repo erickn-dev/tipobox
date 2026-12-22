@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Atalho para o executor da central.
+# SQLite baixado pela central, quando o PHP do sistema não tem (central/scripts/sqlite-php.mjs)
+sqlite="$HOME/.tipobox-central/php-sqlite"
+if [ -z "${PHP_INI_SCAN_DIR:-}" ] && [ -f "$sqlite/sqlite.ini" ]; then export PHP_INI_SCAN_DIR=":$sqlite"; fi
+exec php "$(dirname "$(readlink -f "$0")")/../central/executor/tipobox.php" "$@"

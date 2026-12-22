@@ -1,0 +1,222 @@
+{
+  "inicio": [
+    {
+      "titulo": "Diga aqui o que você vende, em poucas palavras",
+      "campos": {
+        "selo": "",
+        "subtitulo": "Explique o problema que o seu cliente tem e como você resolve. Seja direto: quem lê precisa entender em cinco segundos.",
+        "cta_texto": "Começar agora",
+        "cta_link": "#planos",
+        "cta2_texto": "Ver como funciona",
+        "cta2_link": "#como-funciona",
+        "chamada_final": "Pronto para começar?"
+      }
+    }
+  ],
+  "parceiro": [
+    {
+      "titulo": "Empresa A",
+      "campos": {}
+    },
+    {
+      "titulo": "Empresa B",
+      "campos": {}
+    },
+    {
+      "titulo": "Empresa C",
+      "campos": {}
+    },
+    {
+      "titulo": "Empresa D",
+      "campos": {}
+    },
+    {
+      "titulo": "Empresa E",
+      "campos": {}
+    },
+    {
+      "titulo": "Empresa F",
+      "campos": {}
+    }
+  ],
+  "beneficio": [
+    {
+      "titulo": "Economize horas por semana",
+      "campos": {
+        "texto": "Fale do resultado que o cliente ganha, não da funcionalidade.",
+        "tamanho": "largo"
+      }
+    },
+    {
+      "titulo": "Tudo num lugar só",
+      "campos": {
+        "texto": "Menos ferramentas, menos confusão.",
+        "tamanho": "normal"
+      }
+    },
+    {
+      "titulo": "Comece em minutos",
+      "campos": {
+        "texto": "Sem instalação e sem curva de aprendizado.",
+        "tamanho": "normal"
+      }
+    },
+    {
+      "titulo": "Suporte de gente de verdade",
+      "campos": {
+        "texto": "Atendimento rápido quando você precisar.",
+        "tamanho": "largo"
+      }
+    },
+    {
+      "titulo": "Seus dados seguros",
+      "campos": {
+        "texto": "Backup diário e acesso protegido.",
+        "tamanho": "largo"
+      }
+    },
+    {
+      "titulo": "Cresce junto com você",
+      "campos": {
+        "texto": "Do primeiro cliente ao milésimo, sem trocar de sistema.",
+        "tamanho": "normal"
+      }
+    }
+  ],
+  "passo": [
+    {
+      "titulo": "Crie sua conta",
+      "campos": {
+        "texto": "Leva menos de um minuto."
+      }
+    },
+    {
+      "titulo": "Configure do seu jeito",
+      "campos": {
+        "texto": "Escolha o que faz sentido para o seu negócio."
+      }
+    },
+    {
+      "titulo": "Comece a usar",
+      "campos": {
+        "texto": "Pronto. Os resultados aparecem desde o primeiro dia."
+      }
+    }
+  ],
+  "plano": [
+    {
+      "titulo": "Inicial",
+      "campos": {
+        "preco": "R$ 99",
+        "periodo": "/mês",
+        "descricao": "Para quem está começando.",
+        "recursos": "Recurso 1\nRecurso 2\nRecurso 3\nRecurso 4",
+        "destaque": false,
+        "cta_texto": "Escolher",
+        "cta_link": "#"
+      }
+    },
+    {
+      "titulo": "Profissional",
+      "campos": {
+        "preco": "R$ 199",
+        "periodo": "/mês",
+        "descricao": "O mais escolhido.",
+        "recursos": "Tudo do Inicial, mais:\nRecurso 5\nRecurso 6\nRecurso 7\nRecurso 8",
+        "destaque": true,
+        "cta_texto": "Escolher",
+        "cta_link": "#"
+      }
+    },
+    {
+      "titulo": "Avançado",
+      "campos": {
+        "preco": "R$ 299",
+        "periodo": "/mês",
+        "descricao": "Para equipes maiores.",
+        "recursos": "Tudo do Profissional, mais:\nRecurso 9\nRecurso 10\nRecurso 11",
+        "destaque": false,
+        "cta_texto": "Falar com a gente",
+        "cta_link": "#"
+      }
+    }
+  ],
+  "depoimento": [
+    {
+      "titulo": "Ana Souza",
+      "campos": {
+        "texto": "Mudou a forma como a gente trabalha. Recomendo de olhos fechados.",
+        "cargo": "Dona da Loja X",
+        "nota": 5
+      }
+    },
+    {
+      "titulo": "Bruno Lima",
+      "campos": {
+        "texto": "Simples de usar e o suporte responde rápido.",
+        "cargo": "Gerente na Empresa Y",
+        "nota": 5
+      }
+    },
+    {
+      "titulo": "Carla Mendes",
+      "campos": {
+        "texto": "Em uma semana já tinha recuperado o investimento.",
+        "cargo": "Consultora",
+        "nota": 5
+      }
+    },
+    {
+      "titulo": "Diego Rocha",
+      "campos": {
+        "texto": "Era exatamente o que eu procurava.",
+        "cargo": "Fundador da Z",
+        "nota": 5
+      }
+    }
+  ],
+  "faq": [
+    {
+      "titulo": "Posso cancelar quando quiser?",
+      "campos": {
+        "resposta": "Sim. Sem multa e sem burocracia."
+      }
+    },
+    {
+      "titulo": "Tem período de teste?",
+      "campos": {
+        "resposta": "Explique aqui como funciona o teste ou a garantia."
+      }
+    },
+    {
+      "titulo": "Como funciona o reembolso?",
+      "campos": {
+        "resposta": "Conte em poucas linhas a sua política de reembolso."
+      }
+    },
+    {
+      "titulo": "Preciso instalar alguma coisa?",
+      "campos": {
+        "resposta": "Não. Tudo funciona direto no navegador."
+      }
+    }
+  ],
+  "pagina": [
+    {
+      "titulo": "Política de privacidade",
+      "slug": "privacidade",
+      "campos": {
+        "conteudo": "Escreva aqui a sua política de privacidade.",
+        "no_rodape": true
+      }
+    },
+    {
+      "titulo": "Termos de uso",
+      "slug": "termos",
+      "campos": {
+        "conteudo": "Escreva aqui os termos de uso.",
+        "no_rodape": true
+      }
+    }
+  ]
+}

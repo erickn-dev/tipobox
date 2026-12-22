@@ -1,0 +1,113 @@
+# Gera a Central TipoBox para Windows e Linux.
+# Tag central-vX.Y.Z publica a versão. Rodar à mão só gera os arquivos, para conferir.
+name: Central
+on:
+  push:
+    tags: ["central-v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  motor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Conferir a versão da tag
+        if: github.ref_type == 'tag'
+        run: test "central-v$(node -p 'require("./central/package.json").version')" = "$GITHUB_REF_NAME"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with: { bun-version: 1.4.2 }
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with: { php-version: "8.4", tools: composer }
+      - run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+        working-directory: nucleo
+      - run: bun install --frozen-lockfile
+        working-directory: painel
+      - run: bun install --frozen-lockfile
+        working-directory: central
+      - run: bunx tsc --noEmit
+        working-directory: central
+      - run: node scripts/montar-app.mjs
+        working-directory: central
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: motor
+          path: |
+            central/app-dist/motor
+            central/app-dist/vendor
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
+
+  app:
+    needs: motor
+    strategy:
+      matrix:
+        include:
+          - { sistema: windows-latest, alvo: --win }
+          - { sistema: ubuntu-latest, alvo: --linux }
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 30
+    defaults:
+      run: { shell: bash, working-directory: central }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with: { bun-version: 1.4.2 }
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with: { php-version: "8.4", extensions: "curl, fileinfo, gd, mbstring, openssl, pdo_sqlite, sodium, zip" }
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: motor, path: central/app-dist }
+      - if: runner.os == 'Linux'
+        run: node scripts/php-linux.mjs
+      - run: bunx electron-builder ${{ matrix.alvo }} --publish never
+      - name: Abrir o app e esperar a central responder
+        run: |
+          export TB_ENSAIO="$(node -p 'require("path").resolve("app-dist/ensaio")')"
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a app-dist/saida/linux-unpacked/tipobox-central --no-sandbox > ensaio.log 2>&1 &
+          else
+            "app-dist/saida/win-unpacked/Central TipoBox.exe" > ensaio.log 2>&1 &
+          fi
+          for i in $(seq 60); do
+            curl -sf -o /dev/null http://localhost:47399/ && echo "A central abriu." && exit 0
+            sleep 2
+          done
+          cat ensaio.log; exit 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: central-${{ runner.os }}
+          path: |
+            central/app-dist/saida/*.exe
+            central/app-dist/saida/*.exe.blockmap
+            central/app-dist/saida/*.AppImage
+            central/app-dist/saida/latest*.yml
+          if-no-files-found: error
+          retention-days: 7
+
+  publicar:
+    if: github.ref_type == 'tag'
+    needs: app
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: central-*, path: arquivos, merge-multiple: true }
+      # --latest=false: a "última versão" do repositório é a do /tb-admin, que os sites consultam
+      - run: |
+          git log -1 --format=%b | sed '/^Co-Authored-By:/d' > notas.md
+          gh release create "$GITHUB_REF_NAME" arquivos/* --verify-tag --latest=false --title "Central ${GITHUB_REF_NAME#central-v}" --notes-file notas.md
+        env:
+          GH_TOKEN: ${{ github.token }}

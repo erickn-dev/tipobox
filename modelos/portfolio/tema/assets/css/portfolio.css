@@ -1,0 +1,126 @@
+/* Modelo Portfólio · papel e tinta. Claro quente, Instrument Sans + Instrument Serif nos títulos.
+   Cor de destaque (tinta) em tipobox.json → site.cor */
+:root{
+  --fundo:#f7f4ee;--superficie:#fdfbf7;--elevado:#efe9df;
+  --texto:#1f1b16;--texto-2:#5e554a;--texto-3:#7b7266;
+  --primario:#1f1b16;--sobre-primario:#f7f4ee;--sobre-destaque:#fff;
+  --fonte:"Instrument Sans Variable",ui-sans-serif,system-ui,sans-serif;
+  --fonte-titulo:"Instrument Serif",Georgia,serif;
+  --fonte-marca:var(--fonte-titulo);
+  --peso-titulo:400;--track-titulo:-0.02em;
+  --larg:1240px;
+}
+h2{letter-spacing:-0.015em;font-size:clamp(36px,4.6vw,56px)}
+.marca{font-size:22px;font-weight:400;letter-spacing:0}
+
+/* topo */
+.hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:64px;align-items:center;min-height:calc(100svh - 64px);padding:48px 0 80px}
+.disponivel{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;font-size:15px;color:var(--texto-2)}
+.disponivel i{width:8px;height:8px;border-radius:50%;background:var(--positivo)}
+.hero h1{font-size:clamp(48px,6.8vw,96px);line-height:1;letter-spacing:-0.025em}
+.hero-sub{margin:28px 0 36px;font-size:18px;color:var(--texto-2)}
+.hero-sub b{font-weight:500;color:var(--texto)}
+.hero-foto{display:grid;place-items:center;aspect-ratio:4/5;border-radius:var(--raio-g);background:var(--elevado);overflow:hidden}
+.hero-foto img{width:100%;height:100%;object-fit:cover}
+.hero-foto span{font-family:var(--fonte-titulo);font-size:120px;color:var(--texto-3);opacity:.6}
+
+/* projetos */
+.projetos{display:grid;grid-template-columns:repeat(2,1fr);gap:48px 24px}
+.projeto{display:grid;gap:16px}
+.projeto-grande{grid-column:span 2}
+.projeto-capa{position:relative;display:grid;place-items:center;aspect-ratio:4/3;border-radius:var(--raio);overflow:hidden}
+.projeto-grande .projeto-capa{aspect-ratio:21/9}
+.projeto-capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.projeto-capa-nome{font-family:var(--fonte-titulo);font-size:clamp(32px,4vw,56px);color:var(--texto-2);opacity:.75}
+.projeto-info{display:grid;grid-template-columns:40px 1fr auto;align-items:baseline;gap:12px;font-size:17px}
+.projeto-n{font-size:14px;color:var(--texto-3)}
+.projeto-info b{font-weight:500;transition:color .16s var(--ease)}
+.projeto:hover .projeto-info b{color:var(--destaque)}
+.projeto-meta{font-size:15px;color:var(--texto-3)}
+
+/* serviços */
+.servicos{border-top:1px solid var(--texto)}
+.servico{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:24px;padding:32px 0;border-bottom:1px solid var(--linha);align-items:baseline}
+.servico-n{font-size:15px;color:var(--destaque)}
+.servico h3{font-size:24px}
+.servico p{color:var(--texto-2)}
+.servico ul{display:grid;gap:4px;font-size:15px;color:var(--texto-2)}
+
+/* clientes */
+.clientes{display:grid;grid-template-columns:160px 1fr;gap:24px;padding:32px 0;border-block:1px solid var(--linha);align-items:center}
+.clientes ul{display:flex;flex-wrap:wrap;align-items:center;gap:12px 40px}
+.clientes a{display:block;font-family:var(--fonte-titulo);font-size:28px;color:var(--texto-2);transition:color .16s var(--ease)}
+.clientes a[href]:hover{color:var(--texto)}
+.clientes img{height:32px;width:auto;filter:grayscale(1);opacity:.7}
+
+/* sobre */
+.sobre{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:80px;align-items:start}
+.sobre .prosa{margin-top:24px}
+.trajetoria{margin-top:12px;border-top:1px solid var(--linha)}
+.trajetoria li{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--linha)}
+.trajetoria-periodo{font-size:14px;color:var(--texto-3);padding-top:2px}
+.trajetoria b{font-weight:500}
+.trajetoria p{margin-top:4px;font-size:15px;color:var(--texto-2)}
+
+/* depoimentos */
+.depoimentos{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
+.depoimento{display:grid;gap:28px;align-content:space-between;padding:36px;border:1px solid var(--linha);border-radius:var(--raio-g);background:var(--superficie)}
+.depoimento blockquote{font-family:var(--fonte-titulo);font-size:clamp(22px,2.2vw,28px);line-height:1.3}
+.depoimento figcaption{display:flex;align-items:center;gap:12px;font-size:15px}
+.depoimento figcaption img,.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.avatar{display:grid;place-items:center;background:var(--elevado);font-size:14px;color:var(--texto-2)}
+.depoimento b{font-weight:500}
+.depoimento small{display:block;font-size:14px;color:var(--texto-3)}
+
+/* contato */
+.contato{margin-top:var(--secao);padding:128px 0;background:var(--texto);color:var(--fundo)}
+.contato-chamada{margin-bottom:16px;font-size:20px;color:#b9b0a2}
+.contato-email{display:inline-block;font-family:var(--fonte-titulo);font-size:clamp(40px,7vw,104px);line-height:1.05;letter-spacing:-0.02em;word-break:break-word;border-bottom:1px solid #4a443b;transition:border-color .2s var(--ease)}
+.contato-email:hover{border-color:currentColor}
+.contato-redes{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:40px}
+.contato .link{color:#d9d2c5}
+.contato .link:hover{color:#fff}
+.contato .link .icone{width:16px;height:16px}
+main:has(> .contato:last-child) + .rodape{margin-top:0}
+
+/* página de projetos */
+.filtros{display:flex;flex-wrap:wrap;gap:8px}
+.filtro{height:36px;padding:0 14px;border-radius:var(--raio-c);border:1px solid var(--linha);font-size:14px;color:var(--texto-2);transition:background-color .16s var(--ease),color .16s var(--ease),border-color .16s var(--ease)}
+.filtro:hover{border-color:var(--linha-forte);color:var(--texto)}
+.filtro[aria-pressed=true]{background:var(--primario);border-color:var(--primario);color:var(--sobre-primario)}
+.projetos-todos .projeto-capa{aspect-ratio:4/3}
+
+/* página do projeto */
+.projeto-pagina header{max-width:880px}
+.projeto-resumo{font-size:clamp(19px,1.8vw,22px);line-height:1.5;color:var(--texto-2)}
+.ficha{display:flex;flex-wrap:wrap;gap:16px 40px;margin:40px 0 48px;padding-top:20px;border-top:1px solid var(--linha)}
+.ficha dt{font-size:13px;color:var(--texto-3)}
+.ficha dd{font-weight:500}
+.ficha .link .icone{width:16px;height:16px}
+.projeto-capa-grande{display:grid;place-items:center;aspect-ratio:16/8;margin-bottom:64px;border-radius:var(--raio-g);overflow:hidden}
+.projeto-capa-grande img{width:100%;height:100%;object-fit:cover}
+.projeto-capa-grande span{font-family:var(--fonte-titulo);font-size:clamp(40px,6vw,80px);color:var(--texto-2);opacity:.75}
+.projeto-pagina .prosa{margin-top:0}
+.projeto-pagina .prosa h2{font-family:var(--fonte-titulo);font-weight:400;font-size:32px}
+.galeria{display:grid;gap:24px;margin:64px 0}
+.galeria img{width:100%;border-radius:var(--raio-g)}
+.proximo{display:grid;gap:4px;margin-top:80px;padding:48px 0 0;border-top:1px solid var(--linha)}
+.proximo span{font-size:14px;color:var(--texto-3)}
+.proximo b{font-family:var(--fonte-titulo);font-size:clamp(40px,5.6vw,72px);font-weight:400;line-height:1.05;transition:color .16s var(--ease)}
+.proximo:hover b{color:var(--destaque)}
+
+@media (max-width:900px){
+  .hero,.sobre{grid-template-columns:1fr;gap:40px}
+  .hero{min-height:0;padding:40px 0 24px}
+  .hero-foto{max-width:360px}
+  .projetos{grid-template-columns:1fr;gap:40px}
+  .projeto-grande{grid-column:auto}
+  .projeto-grande .projeto-capa{aspect-ratio:4/3}
+  .projeto-info{grid-template-columns:32px 1fr}
+  .projeto-meta{grid-column:2}
+  .servico{grid-template-columns:40px 1fr;gap:8px 16px}
+  .servico p,.servico ul{grid-column:2}
+  .clientes{grid-template-columns:1fr}
+  .trajetoria li{grid-template-columns:1fr;gap:4px}
+  .contato{padding:88px 0}
+}

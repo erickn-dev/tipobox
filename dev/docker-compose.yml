@@ -1,0 +1,14 @@
+# Banco local para desenvolvimento do TipoBox (porta 3310, não conflita com outros MariaDB).
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: tipobox_mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: tipobox
+    ports:
+      - "127.0.0.1:3310:3306"
+    volumes:
+      - tipobox_mariadb:/var/lib/mysql
+volumes:
+  tipobox_mariadb:

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src data:">
+<title>Conexões · Central TipoBox</title>
+<style>
+:root{color-scheme:light dark;--fundo:#fff;--texto:#0a0a0a;--fraco:#6b6b6b;--linha:#e5e5e5;--campo:#fff;--forte:#171717;--sobre:#fafafa;--erro:#c22;--ok:#16803c;--bloco:#f5f5f5}
+@media (prefers-color-scheme:dark){:root{--fundo:#0a0a0a;--texto:#fafafa;--fraco:#a1a1a1;--linha:#2a2a2a;--campo:#171717;--forte:#ececec;--sobre:#171717;--erro:#ff7a75;--ok:#4ade80;--bloco:#1c1c1c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:40px 32px}
+h1{font-size:24px;font-weight:600;margin:16px 0 4px}
+h2{font-size:16px;font-weight:600;margin:0}
+p{margin:0}.fraco{color:var(--fraco)}
+section{border-top:1px solid var(--linha);padding:24px 0}
+main>p{margin-bottom:24px}
+.topo{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.estado{margin-left:auto;color:var(--fraco)}.estado.ok{color:var(--ok)}.estado.falta{color:var(--erro)}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+button{font:inherit;font-weight:500;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--linha);background:transparent;color:var(--texto);cursor:pointer}
+button:hover{background:var(--bloco)}button.forte{background:var(--forte);color:var(--sobre);border-color:transparent}button.forte:hover{opacity:.9}
+button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid var(--fraco);outline-offset:2px}
+label{display:block;font-weight:500;margin:16px 0 4px}
+input{width:100%;height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--linha);background:var(--campo);color:var(--texto);font:inherit}
+.erro{color:var(--erro);margin-top:12px}.passos{margin:12px 0 0;padding-left:20px}
+.codigo{font:600 28px/1.2 Consolas,monospace;letter-spacing:2px;margin:12px 0 4px;user-select:all}
+progress{width:100%;height:6px;margin-top:16px;accent-color:var(--forte)}
+.esq{height:20px;border-radius:6px;background:var(--bloco);width:60%;margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--texto)"/><path d="M9 10h14M16 10v13" stroke="var(--fundo)" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>
+<h1>Conexões</h1>
+<p class="fraco">O que a central usa para criar e cuidar dos sites. Dá para mudar depois.</p>
+
+<section id="php"><div class="topo"><h2>PHP</h2><span class="estado"></span></div><p class="fraco">Roda os sites neste computador.</p><div class="corpo"><div class="esq"></div></div></section>
+<section id="supabase"><div class="topo"><h2>Supabase</h2><span class="estado"></span></div><p class="fraco">Opcional. Guarda a lista dos sites no ar da aba Produção. Cada pessoa usa o próprio projeto.</p><div class="corpo"><div class="esq"></div></div></section>
+<section id="github"><div class="topo"><h2>GitHub</h2><span class="estado"></span></div><p class="fraco">Opcional. Guarda os sites em repositórios privados e traz para outro computador.</p><div class="corpo"><div class="esq"></div></div></section>
+
+<section><p id="falta" class="fraco" role="status"></p><p id="erro-geral" class="erro" role="alert" hidden></p><div class="acoes"><button id="continuar" class="forte" disabled>Abrir a central</button></div></section>
+</main>
+<script src="conexoes.js"></script>
+</body>
+</html>

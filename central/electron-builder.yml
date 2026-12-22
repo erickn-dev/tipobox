@@ -1,0 +1,37 @@
+appId: dev.erickn.tipobox.central
+productName: Central TipoBox
+directories:
+  output: app-dist/saida
+files:
+  - "app/**"
+  - "package.json"
+  - "!node_modules/**"
+extraResources:
+  - from: app-dist/motor
+    to: motor
+  - from: app-dist/vendor
+    to: vendor
+asar: false
+npmRebuild: false
+electronLanguages: [pt-BR, en-US]
+win:
+  target: [{ target: nsis, arch: [x64] }]
+  icon: app/icone.ico
+nsis:
+  oneClick: true
+  perMachine: false
+  artifactName: Central-TipoBox-${version}.exe
+  shortcutName: Central TipoBox
+  deleteAppDataOnUninstall: false
+linux:
+  target: [{ target: AppImage, arch: [x64] }]
+  icon: app/icone.png
+  category: Development
+  artifactName: Central-TipoBox-${version}.AppImage
+  extraResources:
+    - from: app-dist/php
+      to: motor/php
+# Só para gerar o latest.yml. O endereço de cada versão é montado em app/atualizar.mjs
+publish:
+  provider: generic
+  url: https://github.com/erickn-dev/tipobox/releases
