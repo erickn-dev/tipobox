@@ -7,7 +7,7 @@
         // Navegador em português vai para /pt, a não ser que a pessoa já tenha escolhido o idioma
         try {
             var escolhido = localStorage.getItem('idioma');
-            if (escolhido ? escolhido === 'pt-BR' : /^pt\b/i.test(navigator.language)) location.replace('/pt' + location.search + location.hash);
+            if (escolhido ? escolhido === 'pt-BR' : /^pt\b/i.test(navigator.language)) location.replace('/tipobox/pt' + location.search + location.hash);
         } catch (e) {}
     </script>    <title>TipoBox</title>
     <meta name="description" content="PHP websites your clients can edit themselves.">
