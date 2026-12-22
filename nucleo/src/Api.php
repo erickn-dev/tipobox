@@ -32,6 +32,7 @@ final class Api
                 $rota === '/usuarios' && $metodo === 'GET' => ['usuarios' => Usuarios::lista(Auth::exigir())],
                 $rota === '/usuarios' && $metodo === 'POST' => self::usuario(null, $metodo),
                 (bool) preg_match('#^/usuarios/(\d+)$#', $rota, $m) => self::usuario((int) $m[1], $metodo),
+                $rota === '/configuracoes' => self::configuracoes($metodo),
                 $rota === '/arquivo' && $metodo === 'GET' => self::arquivo(),
                 (bool) preg_match('#^/arquivo/(\d+)/restaurar$#', $rota, $m) && $metodo === 'POST' => self::restaurar((int) $m[1]),
                 (bool) preg_match('#^/arquivo/(\d+)$#', $rota, $m) && $metodo === 'DELETE' => self::apagarDeVez((int) $m[1]),
@@ -92,7 +93,7 @@ final class Api
         foreach (Site::tipos() as $id => $def) {
             $tipos[] = ['id' => $id] + $def;
         }
-        return ['site' => Site::dados()['site'], 'tipos' => $tipos, 'paginas' => Pagina::lista(), 'versao' => TB_VERSAO];
+        return ['site' => ['nome' => Site::info('nome')] + Site::dados()['site'], 'tipos' => $tipos, 'paginas' => Pagina::lista(), 'versao' => TB_VERSAO];
     }
 
     private static function listar(): array
@@ -153,6 +154,17 @@ final class Api
             default => throw new ErroHttp(405, 'Método não permitido.'),
         };
         return ['usuarios' => Usuarios::lista($eu)];
+    }
+
+    private static function configuracoes(string $metodo): array
+    {
+        Auth::exigir();
+        if ($metodo === 'PUT') {
+            Configuracoes::salvar(Http::corpo());
+        } elseif ($metodo !== 'GET') {
+            throw new ErroHttp(405, 'Método não permitido.');
+        }
+        return Configuracoes::carregar();
     }
 
     private static function arquivo(): array

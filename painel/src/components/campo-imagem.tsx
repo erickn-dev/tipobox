@@ -2,13 +2,23 @@ import { useRef, useState } from "react"
 import { ImagePlusIcon, Loader2Icon, XIcon } from "lucide-react"
 import { toast } from "sonner"
 import { api, ErroApi } from "@/lib/api"
+import { ajustarImagem, type Ajuste } from "@/lib/ajustar-imagem"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 
 function useEnvio() {
   const [enviando, setEnviando] = useState(false)
-  async function enviar(arquivo: File): Promise<string | null> {
+  async function enviar(arquivo: File, ajuste?: Ajuste): Promise<string | null> {
     setEnviando(true)
     try {
+      if (ajuste) {
+        try {
+          arquivo = await ajustarImagem(arquivo, ajuste)
+        } catch {
+          toast.error("Não consegui abrir esta imagem. Tente um JPG ou PNG.")
+          return null
+        }
+      }
       return (await api.enviarMidia(arquivo)).midia.url
     } catch (err) {
       toast.error(err instanceof ErroApi ? err.message : "Falha no envio.")
@@ -20,7 +30,8 @@ function useEnvio() {
   return { enviando, enviar }
 }
 
-export function CampoImagem({ valor, onChange }: { valor: string | null; onChange: (v: string | null) => void }) {
+/** Com "ajuste", a imagem é redimensionada para o tamanho pedido antes de enviar. */
+export function CampoImagem({ valor, onChange, ajuste }: { valor: string | null; onChange: (v: string | null) => void; ajuste?: Ajuste }) {
   const input = useRef<HTMLInputElement>(null)
   const { enviando, enviar } = useEnvio()
 
@@ -28,7 +39,7 @@ export function CampoImagem({ valor, onChange }: { valor: string | null; onChang
     <div className="flex items-start gap-3">
       {valor ? (
         <div className="relative">
-          <img src={valor} alt="" className="h-28 w-44 rounded-lg border object-cover" />
+          <img src={valor} alt="" className={cn("rounded-lg border", ajuste?.modo === "conter" ? "size-20 object-contain p-2" : "h-28 object-cover", !ajuste && "w-44", ajuste?.modo === "cobrir" && "w-auto")} />
           <Button type="button" size="icon-xs" variant="secondary" className="absolute top-1 right-1" onClick={() => onChange(null)} aria-label="Remover imagem">
             <XIcon />
           </Button>
@@ -47,7 +58,7 @@ export function CampoImagem({ valor, onChange }: { valor: string | null; onChang
           const f = e.target.files?.[0]
           e.target.value = ""
           if (f) {
-            const url = await enviar(f)
+            const url = await enviar(f, ajuste)
             if (url) onChange(url)
           }
         }}

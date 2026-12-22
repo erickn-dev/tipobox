@@ -14,6 +14,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrimeiroAcessoRouteImport } from './routes/primeiro-acesso'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppArquivoRouteImport } from './routes/_app/arquivo'
+import { Route as AppConfiguracoesRouteImport } from './routes/_app/configuracoes'
 import { Route as AppUsuariosRouteImport } from './routes/_app/usuarios'
 import { Route as PaginaIdRouteImport } from './routes/pagina.$id'
 import { Route as AppConteudoTipoIndexRouteImport } from './routes/_app/conteudo/$tipo.index'
@@ -43,6 +44,11 @@ const AppArquivoRoute = AppArquivoRouteImport.update({
   path: '/arquivo',
   getParentRoute: () => AppRoute,
 } as any)
+const AppConfiguracoesRoute = AppConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppUsuariosRoute = AppUsuariosRouteImport.update({
   id: '/usuarios',
   path: '/usuarios',
@@ -69,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/primeiro-acesso': typeof PrimeiroAcessoRoute
   '/arquivo': typeof AppArquivoRoute
+  '/configuracoes': typeof AppConfiguracoesRoute
   '/usuarios': typeof AppUsuariosRoute
   '/pagina/$id': typeof PaginaIdRoute
   '/conteudo/$tipo/$id': typeof AppConteudoTipoIdRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/primeiro-acesso': typeof PrimeiroAcessoRoute
   '/arquivo': typeof AppArquivoRoute
+  '/configuracoes': typeof AppConfiguracoesRoute
   '/usuarios': typeof AppUsuariosRoute
   '/pagina/$id': typeof PaginaIdRoute
   '/': typeof AppIndexRoute
@@ -90,6 +98,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/primeiro-acesso': typeof PrimeiroAcessoRoute
   '/_app/arquivo': typeof AppArquivoRoute
+  '/_app/configuracoes': typeof AppConfiguracoesRoute
   '/_app/usuarios': typeof AppUsuariosRoute
   '/pagina/$id': typeof PaginaIdRoute
   '/_app/': typeof AppIndexRoute
@@ -103,6 +112,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/primeiro-acesso'
     | '/arquivo'
+    | '/configuracoes'
     | '/usuarios'
     | '/pagina/$id'
     | '/conteudo/$tipo/$id'
@@ -112,6 +122,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/primeiro-acesso'
     | '/arquivo'
+    | '/configuracoes'
     | '/usuarios'
     | '/pagina/$id'
     | '/'
@@ -123,6 +134,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/primeiro-acesso'
     | '/_app/arquivo'
+    | '/_app/configuracoes'
     | '/_app/usuarios'
     | '/pagina/$id'
     | '/_app/'
@@ -174,6 +186,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppArquivoRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/configuracoes': {
+      id: '/_app/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/configuracoes'
+      preLoaderRoute: typeof AppConfiguracoesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/usuarios': {
       id: '/_app/usuarios'
       path: '/usuarios'
@@ -207,6 +226,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppArquivoRoute: typeof AppArquivoRoute
+  AppConfiguracoesRoute: typeof AppConfiguracoesRoute
   AppUsuariosRoute: typeof AppUsuariosRoute
   AppIndexRoute: typeof AppIndexRoute
   AppConteudoTipoIdRoute: typeof AppConteudoTipoIdRoute
@@ -215,6 +235,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppArquivoRoute: AppArquivoRoute,
+  AppConfiguracoesRoute: AppConfiguracoesRoute,
   AppUsuariosRoute: AppUsuariosRoute,
   AppIndexRoute: AppIndexRoute,
   AppConteudoTipoIdRoute: AppConteudoTipoIdRoute,

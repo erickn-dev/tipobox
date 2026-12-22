@@ -27,6 +27,10 @@ final class Site
 
     public static function info(string $chave, mixed $padrao = null): mixed
     {
+        // O que foi salvo em Configurações, no painel, vale mais que o tipobox.json
+        if (in_array($chave, Configuracoes::CHAVES, true) && ($v = Configuracoes::valores()[$chave] ?? null) !== null) {
+            return $v;
+        }
         return self::dados()['site'][$chave] ?? $padrao;
     }
 

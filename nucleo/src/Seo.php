@@ -7,14 +7,28 @@ use TipoBox\Entidade\Item;
 
 final class Seo
 {
+    /** Título e descrição da última página desenhada. @var array{titulo:string,descricao:string}|null */
+    public static ?array $ultimo = null;
+
     /** Gera as tags do <head>. Tudo escapado. */
     public static function head(array $o): string
     {
         $site = (string) Site::info('nome');
         $titulo = isset($o['titulo']) && $o['titulo'] !== '' ? $o['titulo'] . ' · ' . $site : $site;
-        $desc = (string) ($o['descricao'] ?? Site::info('descricao', ''));
-        $url = Site::url($o['caminho'] ?? Http::caminho());
+        $caminho = $o['caminho'] ?? Http::caminho();
+        // Na página inicial, o que está em Configurações vale mais que o texto do tema
+        $inicio = $caminho === '/';
+        $social = (string) ($o['titulo'] ?? $site);
+        if ($inicio && ($t = (string) Site::info('seo_titulo', '')) !== '') {
+            $titulo = $social = $t;
+        }
+        $geral = (string) (Site::info('seo_descricao') ?: Site::info('descricao', ''));
+        $desc = (string) ($inicio && Site::info('seo_descricao') ? $geral : ($o['descricao'] ?? $geral));
+        self::$ultimo = ['titulo' => $titulo, 'descricao' => $desc];
+        $url = Site::url($caminho);
         $img = $o['imagem'] ?? Site::info('imagem');
+        // Com o tamanho informado, a foto já aparece no primeiro compartilhamento
+        $dim = $img && str_starts_with($img, '/uploads/') ? @getimagesize(TB_RAIZ . $img) : false;
         $img = $img ? (str_starts_with($img, 'http') ? $img : Site::url($img)) : null;
         $tipo = $o['tipo'] ?? 'website';
         $e = fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -24,10 +38,20 @@ final class Seo
         if ($desc !== '') {
             $h[] = '<meta name="description" content="' . $e(mb_substr($desc, 0, 300)) . '">';
         }
+        if (Site::info('indexar') === false) {
+            $h[] = '<meta name="robots" content="noindex">';
+        }
+        if ($inicio && Site::info('google')) {
+            $h[] = '<meta name="google-site-verification" content="' . $e(Site::info('google')) . '">';
+        }
+        if ($icone = Site::info('icone')) {
+            $h[] = '<link rel="icon" data-tb href="' . $e($icone) . '">';
+            $h[] = '<link rel="apple-touch-icon" data-tb href="' . $e($icone) . '">';
+        }
         $h[] = '<link rel="canonical" href="' . $e($url) . '">';
         $h[] = '<meta property="og:site_name" content="' . $e($site) . '">';
         $h[] = '<meta property="og:type" content="' . $e($tipo) . '">';
-        $h[] = '<meta property="og:title" content="' . $e($o['titulo'] ?? $site) . '">';
+        $h[] = '<meta property="og:title" content="' . $e($social) . '">';
         if ($desc !== '') {
             $h[] = '<meta property="og:description" content="' . $e(mb_substr($desc, 0, 300)) . '">';
         }
@@ -35,6 +59,10 @@ final class Seo
         $h[] = '<meta property="og:locale" content="' . $e(str_replace('-', '_', (string) Site::info('idioma'))) . '">';
         if ($img) {
             $h[] = '<meta property="og:image" content="' . $e($img) . '">';
+            if ($dim) {
+                $h[] = '<meta property="og:image:width" content="' . $dim[0] . '">';
+                $h[] = '<meta property="og:image:height" content="' . $dim[1] . '">';
+            }
         }
         $h[] = '<meta name="twitter:card" content="' . ($img ? 'summary_large_image' : 'summary') . '">';
         if (!empty($o['jsonld'])) {

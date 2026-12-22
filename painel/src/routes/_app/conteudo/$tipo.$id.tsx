@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { CampoForm } from "@/components/campo-form"
 import { CampoImagem } from "@/components/campo-imagem"
+import { COMPARTILHAR } from "@/lib/ajustar-imagem"
 import { urlSite } from "@/lib/url-site"
 
 export const Route = createFileRoute("/_app/conteudo/$tipo/$id")({
@@ -158,7 +159,7 @@ function Formulario({ def, item }: { def: Tipo; item: Item | null }) {
               </div>
               <div className="space-y-2">
                 <Label>Imagem de compartilhamento</Label>
-                <CampoImagem valor={seo.imagem} onChange={(v) => setSeo({ ...seo, imagem: v })} />
+                <CampoImagem ajuste={COMPARTILHAR} valor={seo.imagem} onChange={(v) => setSeo({ ...seo, imagem: v })} />
               </div>
             </div>
           </>

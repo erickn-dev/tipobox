@@ -9,7 +9,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   component: () => (
     <>
       <Outlet />
-      <Toaster position="bottom-right" />
+      <Toaster position="bottom-center" />
     </>
   ),
 })

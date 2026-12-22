@@ -31,7 +31,7 @@ A hospedagem só precisa de PHP. O painel já vai compilado e o banco pode ser u
 | **Arquivo** | O que é apagado fica guardado e pode voltar para o mesmo lugar |
 | **Usuários** | Contas de suporte e de cliente, com permissões diferentes |
 | **Atualização com um clique** | O painel avisa, confere a assinatura e troca só o que mudou |
-| **SEO** | Título, descrição e imagem por página, sitemap e RSS |
+| **SEO e redes sociais** | Título, descrição, ícone e imagem de compartilhamento, com prévia. Sitemap e RSS |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/imagens/usuarios-dark.png">

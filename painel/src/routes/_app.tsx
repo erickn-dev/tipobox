@@ -1,6 +1,6 @@
 import { Link, Outlet, createFileRoute, redirect, useNavigate } from "@tanstack/react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArchiveIcon, ExternalLinkIcon, LayoutGridIcon, PanelsTopLeftIcon, LogOutIcon, UsersIcon } from "lucide-react"
+import { ArchiveIcon, ExternalLinkIcon, LayoutGridIcon, PanelsTopLeftIcon, LogOutIcon, SettingsIcon, UsersIcon } from "lucide-react"
 import { api } from "@/lib/api"
 import { qSessao, qSite } from "@/lib/consultas"
 import { Button } from "@/components/ui/button"
@@ -64,6 +64,9 @@ function Layout() {
           </Link>
           <Link to="/arquivo" activeProps={{ className: ativo }} className="flex items-center gap-2 rounded-md px-3 py-2 hover:bg-accent">
             <ArchiveIcon className="size-4" /> Arquivo
+          </Link>
+          <Link to="/configuracoes" activeProps={{ className: ativo }} className="flex items-center gap-2 rounded-md px-3 py-2 hover:bg-accent">
+            <SettingsIcon className="size-4" /> Configurações
           </Link>
           <a href={urlSite(data?.site.url)} target="_blank" rel="noopener" className="flex items-center gap-2 rounded-md px-3 py-2 hover:bg-accent">
             <ExternalLinkIcon className="size-4" /> Ver site

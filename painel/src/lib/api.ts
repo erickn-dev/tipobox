@@ -86,6 +86,17 @@ export interface InfoSite {
   versao: string
 }
 export interface Versao { atual: string; ultima: string | null; changelog: string | null; disponivel: boolean; erro: string | null }
+export interface Configuracoes {
+  valores: {
+    nome: string; email: string; cor: string; icone: string | null; imagem: string | null
+    seo_titulo: string; seo_descricao: string; indexar: boolean; google: string
+  }
+  /** O que aparece quando título e descrição ficam vazios */
+  padrao: { titulo: string; descricao: string }
+  /** Campos que o visual deste site usa */
+  tem: { email: boolean; cor: boolean }
+  url: string
+}
 export interface Midia { id: number; url: string; nome: string }
 
 export class ErroApi extends Error {
@@ -130,6 +141,8 @@ export const api = {
   criarUsuario: (dados: DadosConta) => req<{ usuarios: Conta[] }>("POST", "/usuarios", dados),
   salvarUsuario: (id: number, dados: DadosConta) => req<{ usuarios: Conta[] }>("PUT", "/usuarios/" + id, dados),
   removerUsuario: (id: number) => req<{ usuarios: Conta[] }>("DELETE", "/usuarios/" + id),
+  configuracoes: () => req<Configuracoes>("GET", "/configuracoes"),
+  salvarConfiguracoes: (dados: Configuracoes["valores"]) => req<Configuracoes>("PUT", "/configuracoes", dados),
   arquivo: () => req<{ arquivo: Arquivado[] }>("GET", "/arquivo"),
   restaurar: (id: number) => req<{ ok: true }>("POST", "/arquivo/" + id + "/restaurar"),
   apagarDeVez: (id: number) => req<{ ok: true }>("DELETE", "/arquivo/" + id),

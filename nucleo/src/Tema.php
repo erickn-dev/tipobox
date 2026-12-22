@@ -73,7 +73,12 @@ final class Tema
             ob_end_clean();
             throw $e;
         }
-        return (string) ob_get_clean();
+        $html = (string) ob_get_clean();
+        // Ícone escolhido no painel: tira o que o tema traz fixo
+        if (str_contains($html, '<link rel="icon" data-tb')) {
+            $html = (string) preg_replace('#<link\b(?![^>]*\bdata-tb\b)[^>]*\brel="(?:shortcut icon|icon|apple-touch-icon)"[^>]*>#i', '', $html);
+        }
+        return $html;
     }
 
     public static function naoEncontrado(): never
