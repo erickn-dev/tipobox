@@ -111,6 +111,7 @@ final class Conteudo
             'texto' => mb_substr(trim((string) $v), 0, 500),
             'texto_longo', 'markdown' => (string) $v,
             'numero' => is_numeric($v) ? $v + 0 : throw new \InvalidArgumentException('Número inválido.'),
+            'lista' => self::lista($v),
             'sim_nao' => (bool) $v,
             'data' => \DateTimeImmutable::createFromFormat('!Y-m-d', (string) $v)
                 ? (string) $v : throw new \InvalidArgumentException('Data inválida (AAAA-MM-DD).'),
@@ -121,6 +122,51 @@ final class Conteudo
                 ? $v : throw new \InvalidArgumentException('Opção inválida.'),
             default => throw new \InvalidArgumentException('Tipo de campo desconhecido.'),
         };
+    }
+
+    /** Lista de textos: guardada com um por linha, como os temas já leem (tema_linhas). */
+    private static function lista(mixed $v): ?string
+    {
+        $l = is_array($v) ? array_map(fn ($x) => preg_replace('/\R/u', ' ', is_scalar($x) ? (string) $x : ''), $v) : preg_split('/\R/u', (string) $v);
+        $l = array_filter(array_map('trim', $l ?: []), fn ($x) => $x !== '');
+        return $l ? implode("\n", $l) : null;
+    }
+
+    /** Itens de um tipo na ordem em que o site mostra. @return list<Item> */
+    public static function itens(string $tipo, bool $soPublicados = true, ?string $ordem = null): array
+    {
+        $ordem ??= Site::tipo($tipo)['ordem'] ?? 'manual';
+        return Db::em()->getRepository(Item::class)->findBy(
+            ['tipo' => $tipo] + ($soPublicados ? ['publicado' => true] : []),
+            ($ordem === 'recentes' ? [] : ['ordem' => 'ASC']) + ['publicadoEm' => 'DESC', 'id' => 'ASC'],
+        );
+    }
+
+    /** Item novo entra no fim da lista. */
+    public static function proximaOrdem(string $tipo): int
+    {
+        return 1 + (int) Db::em()->getConnection()->fetchOne('SELECT MAX(ordem) FROM tb_itens WHERE tipo = ?', [$tipo]);
+    }
+
+    /** Grava a ordem arrastada. $ids: todos os itens do tipo, uma vez cada. Quem chama limpa o cache. */
+    public static function ordenar(string $tipo, array $ids): void
+    {
+        $def = self::exigirTipo($tipo);
+        if ($def['ordem'] !== 'manual') {
+            throw new ErroHttp(409, 'A ordem de "' . $def['nome'] . '" é automática neste site.');
+        }
+        $itens = [];
+        foreach (self::itens($tipo, false) as $i) {
+            $itens[$i->id] = $i;
+        }
+        $ids = array_map(fn ($id) => is_scalar($id) ? (int) $id : 0, array_values($ids));
+        if (count($ids) !== count($itens) || array_diff(array_keys($itens), $ids)) {
+            throw new ErroHttp(409, 'A lista "' . $def['nome'] . '" mudou em outro lugar. Recarregue a página.');
+        }
+        foreach ($ids as $n => $id) {
+            $itens[$id]->ordem = $n + 1;
+        }
+        Db::em()->flush();
     }
 
     private static function link(string $v): string

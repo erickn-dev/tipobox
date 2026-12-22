@@ -3,7 +3,7 @@ import { Link, createFileRoute, redirect, useBlocker } from "@tanstack/react-rou
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { ArchiveRestoreIcon, ArrowLeftIcon, ChevronRightIcon, ExternalLinkIcon, EyeIcon, EyeOffIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { toast } from "sonner"
-import { api, ErroApi, type Bloco, type Campo, type DefBloco, type RascunhoPagina, type Unico } from "@/lib/api"
+import { api, ErroApi, type Bloco, type Campo, type DefBloco, type ItemLista, type RascunhoPagina, type Unico } from "@/lib/api"
 import { qSessao, qSite } from "@/lib/consultas"
 import { urlSite } from "@/lib/url-site"
 import { Button } from "@/components/ui/button"
@@ -39,7 +39,7 @@ function Editor() {
   const qc = useQueryClient()
   const { pagina, catalogo } = inicial
   const [base, setBase] = useState(inicial)
-  const [rascunho, setRascunho] = useState<RascunhoPagina>({ blocos: inicial.blocos, unicos: inicial.unicos })
+  const [rascunho, setRascunho] = useState<RascunhoPagina>({ blocos: inicial.blocos, unicos: inicial.unicos, ordens: {} })
   const [mudou, setMudou] = useState(false)
   const [publicando, setPublicando] = useState(false)
   const [erros, setErros] = useState<Record<string, string>>({})
@@ -77,12 +77,12 @@ function Editor() {
     setPublicando(true)
     setErros({})
     try {
-      const r = await api.publicarPagina(pagina.id, { blocos: rascunho.blocos, unicos: unicosMexidos(rascunho.unicos, base.unicos), versao: base.versao })
+      const r = await api.publicarPagina(pagina.id, { blocos: rascunho.blocos, unicos: unicosMexidos(rascunho.unicos, base.unicos), ordens: rascunho.ordens, versao: base.versao })
       setBase(r)
       // O formulário completo (Topo do site etc.) edita os mesmos dados: não pode abrir com a cópia antiga
       qc.removeQueries({ queryKey: ["item"] })
       qc.removeQueries({ queryKey: ["itens"] })
-      setRascunho({ blocos: r.blocos, unicos: r.unicos })
+      setRascunho({ blocos: r.blocos, unicos: r.unicos, ordens: {} })
       setMudou(false)
       toast.success("Publicado no site.")
     } catch (e) {
@@ -148,7 +148,9 @@ function Editor() {
                 bloco={aberto}
                 def={def(aberto)}
                 rascunho={rascunho}
+                listas={base.listas}
                 erros={erros}
+                onOrdem={(tipo, ids) => mudar((r) => ({ ...r, ordens: { ...r.ordens, [tipo]: ids } }))}
                 onBloco={(nome, v) => mudarBlocos((l) => l.map((b) => (b.id === aberto.id ? { ...b, campos: { ...b.campos, [nome]: v } } : b)))}
                 onUnico={(tipo, nome, v) => mudar((r) => {
                   const u = r.unicos[tipo]
@@ -233,12 +235,14 @@ interface PropsCampos {
   bloco: Bloco
   def: DefBloco
   rascunho: RascunhoPagina
+  listas: Record<string, ItemLista[]>
+  onOrdem: (tipo: string, ids: number[]) => void
   erros: Record<string, string>
   onBloco: (campo: string, v: unknown) => void
   onUnico: (tipo: string, campo: string, v: unknown) => void
 }
 
-function Campos({ bloco, def, rascunho, erros, onBloco, onUnico }: PropsCampos) {
+function Campos({ bloco, def, rascunho, listas, erros, onBloco, onUnico, onOrdem }: PropsCampos) {
   const { data: site } = useQuery(qSite)
   return (
     <>
@@ -249,10 +253,32 @@ function Campos({ bloco, def, rascunho, erros, onBloco, onUnico }: PropsCampos) 
         const tipo = site?.tipos.find((t) => t.id === ct.tipo)
         if (!tipo) return null
         if (!ct.unico) {
+          const itens = listas[ct.tipo] ?? []
+          const ids = rascunho.ordens[ct.tipo] ?? itens.map((i) => i.id)
           return (
-            <Button key={ct.tipo} variant="outline" className="w-full justify-between" render={<Link to="/conteudo/$tipo" params={{ tipo: ct.tipo }} />}>
-              <span className="flex items-center gap-2"><IconeTipo nome={tipo.icone} /> Editar {tipo.nome.toLowerCase()}</span> <ChevronRightIcon />
-            </Button>
+            <div key={ct.tipo} className="space-y-2">
+              {tipo.ordem === "manual" && itens.length > 1 && (
+                <>
+                  <p className="text-sm font-medium">{tipo.nome}</p>
+                  <ListaOrdenavel ids={ids.map(String)} onOrdenar={(l) => onOrdem(ct.tipo, l.map(Number))}>
+                    {ids.map((id) => {
+                      const i = itens.find((x) => x.id === id)!
+                      return (
+                        <ItemOrdenavel key={id} id={String(id)} nome={i.titulo}>
+                          <Link to="/conteudo/$tipo/$id" params={{ tipo: ct.tipo, id: String(id) }} className={"flex h-10 min-w-0 flex-1 items-center gap-2 pr-3 " + (i.publicado ? "" : "text-muted-foreground")}>
+                            <span className="truncate">{i.titulo}</span>
+                            {i.publicado ? <ChevronRightIcon className="ml-auto size-4 shrink-0 text-muted-foreground" /> : <span className="ml-auto shrink-0 text-xs">Oculto</span>}
+                          </Link>
+                        </ItemOrdenavel>
+                      )
+                    })}
+                  </ListaOrdenavel>
+                </>
+              )}
+              <Button variant="outline" className="w-full justify-between" render={<Link to="/conteudo/$tipo" params={{ tipo: ct.tipo }} />}>
+                <span className="flex items-center gap-2"><IconeTipo nome={tipo.icone} /> Editar {tipo.nome.toLowerCase()}</span> <ChevronRightIcon />
+              </Button>
+            </div>
           )
         }
         const u = rascunho.unicos[ct.tipo]

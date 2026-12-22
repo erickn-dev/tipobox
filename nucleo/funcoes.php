@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 // Funções que os temas usam. Mantidas estáveis entre versões: só acrescentar, nunca mudar a assinatura.
 
+use TipoBox\Conteudo;
 use TipoBox\Db;
 use TipoBox\Entidade\Item;
 use TipoBox\Markdown;
@@ -31,8 +32,9 @@ function tb_site(string $chave, mixed $padrao = null): mixed
  */
 function tb_itens(string $tipo, array $opcoes = []): array
 {
-    $ordem = ($opcoes['ordem'] ?? 'ordem') === 'recentes' ? ['publicadoEm' => 'DESC'] : ['ordem' => 'ASC', 'publicadoEm' => 'DESC'];
-    $itens = Pagina::itensPrevia($tipo) ?? Db::em()->getRepository(Item::class)->findBy(['tipo' => $tipo, 'publicado' => true], $ordem);
+    // Sem "ordem", vale a do tipo no tipobox.json (a que o cliente arrasta no painel, se for manual)
+    $ordem = isset($opcoes['ordem']) ? ($opcoes['ordem'] === 'recentes' ? 'recentes' : 'manual') : null;
+    $itens = ($ordem === 'recentes' ? null : Pagina::itensPrevia($tipo)) ?? Conteudo::itens($tipo, true, $ordem);
     foreach ($opcoes['onde'] ?? [] as $campo => $valor) {
         $itens = array_values(array_filter($itens, fn (Item $i) => ($i->campos[$campo] ?? null) === $valor));
     }

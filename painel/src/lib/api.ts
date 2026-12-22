@@ -2,7 +2,7 @@
 
 export type TipoCampo =
   | "texto" | "texto_longo" | "markdown" | "imagem" | "galeria"
-  | "link" | "numero" | "data" | "sim_nao" | "opcao"
+  | "link" | "numero" | "data" | "sim_nao" | "opcao" | "lista"
 
 export interface Campo {
   nome: string
@@ -22,6 +22,10 @@ export interface Tipo {
   rota?: string
   /** Tipo com um item só (ex.: "Topo do site") */
   unico?: boolean
+  /** Quem decide a ordem no site: arrastada aqui, por data, ou uma regra do tema */
+  ordem: "manual" | "recentes" | "automatica"
+  /** Explica a ordem automática (ex.: "Aparece por dia e horário.") */
+  ordem_ajuda?: string
   campos: Campo[]
 }
 
@@ -70,13 +74,17 @@ export interface PaginaBlocos {
   catalogo: DefBloco[]
   blocos: Bloco[]
   unicos: Record<string, Unico>
+  /** Itens dos tipos que as seções listam, na ordem do site */
+  listas: Record<string, ItemLista[]>
   arquivadas: SecaoArquivada[]
 }
 /** Seção apagada, com o lugar que ocupava na página */
 export interface SecaoArquivada { posicao: number; bloco: Bloco }
 /** O que foi apagado e pode voltar */
 export interface Arquivado { id: number; origem: "item" | "secao"; titulo: string; onde: string; icone: string | null; arquivado_em: string }
-export interface RascunhoPagina { blocos: Bloco[]; unicos: Record<string, Unico> }
+export interface ItemLista { id: number; titulo: string; publicado: boolean }
+/** ordens: só as listas que foram arrastadas, com os ids na ordem nova */
+export interface RascunhoPagina { blocos: Bloco[]; unicos: Record<string, Unico>; ordens: Record<string, number[]> }
 
 export interface InfoSite {
   site: { nome: string; url: string; descricao?: string }
@@ -143,6 +151,7 @@ export const api = {
   removerUsuario: (id: number) => req<{ usuarios: Conta[] }>("DELETE", "/usuarios/" + id),
   configuracoes: () => req<Configuracoes>("GET", "/configuracoes"),
   salvarConfiguracoes: (dados: Configuracoes["valores"]) => req<Configuracoes>("PUT", "/configuracoes", dados),
+  ordenar: (tipo: string, ids: number[]) => req<{ ok: true }>("PUT", "/itens/ordem", { tipo, ids }),
   arquivo: () => req<{ arquivo: Arquivado[] }>("GET", "/arquivo"),
   restaurar: (id: number) => req<{ ok: true }>("POST", "/arquivo/" + id + "/restaurar"),
   apagarDeVez: (id: number) => req<{ ok: true }>("DELETE", "/arquivo/" + id),

@@ -28,6 +28,7 @@ final class Api
                 $rota === '/site' && $metodo === 'GET' => self::site(),
                 $rota === '/itens' && $metodo === 'GET' => self::listar(),
                 $rota === '/itens' && $metodo === 'POST' => self::criar(),
+                $rota === '/itens/ordem' && $metodo === 'PUT' => self::ordenar(),
                 (bool) preg_match('#^/itens/(\d+)$#', $rota, $m) => self::item((int) $m[1], $metodo),
                 $rota === '/usuarios' && $metodo === 'GET' => ['usuarios' => Usuarios::lista(Auth::exigir())],
                 $rota === '/usuarios' && $metodo === 'POST' => self::usuario(null, $metodo),
@@ -102,8 +103,16 @@ final class Api
         Auth::exigir();
         $tipo = (string) ($_GET['tipo'] ?? '');
         Conteudo::exigirTipo($tipo);
-        $itens = Db::em()->getRepository(Item::class)->findBy(['tipo' => $tipo], ['ordem' => 'ASC', 'criadoEm' => 'DESC']);
-        return ['itens' => array_map(fn (Item $i) => $i->json(), $itens)];
+        return ['itens' => array_map(fn (Item $i) => $i->json(), Conteudo::itens($tipo, false))];
+    }
+
+    private static function ordenar(): array
+    {
+        Auth::exigir();
+        $d = Http::corpo();
+        Conteudo::ordenar((string) ($d['tipo'] ?? ''), is_array($d['ids'] ?? null) ? $d['ids'] : []);
+        Cache::limpar();
+        return ['ok' => true];
     }
 
     private static function criar(): array
@@ -113,6 +122,7 @@ final class Api
         $tipo = (string) ($d['tipo'] ?? '');
         Conteudo::exigirTipo($tipo);
         $item = new Item($tipo);
+        $item->ordem = Conteudo::proximaOrdem($tipo);
         Conteudo::preencher($item, $d);
         Db::em()->persist($item);
         Db::em()->flush();

@@ -6,6 +6,7 @@ import { api, ErroApi } from "@/lib/api"
 import { ajustarImagem, type Ajuste } from "@/lib/ajustar-imagem"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { FotoOrdenavel, ListaOrdenavel } from "@/components/ordenavel"
 
 function useEnvio() {
   const [enviando, setEnviando] = useState(false)
@@ -69,23 +70,25 @@ export function CampoImagem({ valor, onChange, ajuste }: { valor: string | null;
 }
 
 export function CampoGaleria({ valor, onChange }: { valor: string[]; onChange: (v: string[]) => void }) {
+  // A mesma foto pode aparecer duas vezes: o número diz qual repetição é
+  const ids = valor.map((url, i) => url + "#" + valor.slice(0, i).filter((u) => u === url).length)
   const input = useRef<HTMLInputElement>(null)
   const { enviando, enviar } = useEnvio()
 
   return (
     <div className="space-y-3">
       {valor.length > 0 && (
-        <div className="flex flex-wrap gap-2">
+        <ListaOrdenavel grade className="flex flex-wrap gap-2" ids={ids} onOrdenar={(novos) => onChange(novos.map((id) => valor[ids.indexOf(id)]))}>
           {valor.map((url, i) => (
-            <div key={url + i} className="relative">
+            <FotoOrdenavel key={ids[i]} id={ids[i]} nome={"foto " + (i + 1)}>
               <img src={url} alt="" className="h-24 w-24 rounded-lg border object-cover" />
               <Button type="button" size="icon-xs" variant="secondary" className="absolute top-1 right-1"
                 onClick={() => onChange(valor.filter((_, j) => j !== i))} aria-label="Remover">
                 <XIcon />
               </Button>
-            </div>
+            </FotoOrdenavel>
           ))}
-        </div>
+        </ListaOrdenavel>
       )}
       <Button type="button" variant="outline" onClick={() => input.current?.click()} disabled={enviando}>
         {enviando ? <Giro /> : <ImagePlusIcon />} Adicionar imagens

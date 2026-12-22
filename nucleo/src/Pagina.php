@@ -35,6 +35,7 @@ final class Pagina
         $t = require $arq;
         foreach ($t['blocos'] as &$def) {
             $def += ['nome' => '', 'icone' => 'layout', 'descricao' => '', 'unico' => false, 'campos' => [], 'conteudo' => [], 'ancora' => null];
+            $def['campos'] = Site::campos($def['campos']);
             // Só o conteúdo de tipos que este site tem
             $def['conteudo'] = array_filter($def['conteudo'], fn ($tipo) => Site::tipo((string) $tipo) !== null, ARRAY_FILTER_USE_KEY);
         }
@@ -175,7 +176,7 @@ final class Pagina
     {
         $def = self::def($pagina);
         $catalogo = [];
-        $unicos = [];
+        $unicos = $listas = [];
         foreach (self::tema()['blocos'] as $tipo => $b) {
             $conteudo = [];
             foreach ($b['conteudo'] as $t => $campos) {
@@ -184,6 +185,8 @@ final class Pagina
                 if ($unico) {
                     $i = self::itemUnico((string) $t);
                     $unicos[$t] = ['titulo' => $i->titulo ?? (string) Site::info('nome'), 'campos' => (object) ($i->campos ?? [])];
+                } else {
+                    $listas[$t] ??= array_map(fn (Item $i) => ['id' => $i->id, 'titulo' => $i->titulo, 'publicado' => $i->publicado], Conteudo::itens((string) $t, false));
                 }
             }
             $catalogo[] = ['tipo' => $tipo, 'nome' => $b['nome'], 'icone' => $b['icone'], 'descricao' => $b['descricao'],
@@ -195,6 +198,7 @@ final class Pagina
             'catalogo' => $catalogo,
             'blocos' => array_map(fn (Bloco $b) => $b->json(), self::blocos($pagina)),
             'unicos' => (object) $unicos,
+            'listas' => (object) $listas,
             'arquivadas' => self::arquivadas($pagina),
         ];
     }
@@ -233,6 +237,12 @@ final class Pagina
             $i->publicado = true;
             $itens[$tipo] = [$i];
         }
+        foreach (self::lerOrdens($dados) as $tipo => $ids) {
+            $pos = array_flip($ids);
+            $l = Conteudo::itens($tipo);
+            usort($l, fn (Item $a, Item $b) => ($pos[$a->id] ?? PHP_INT_MAX) <=> ($pos[$b->id] ?? PHP_INT_MAX));
+            $itens[$tipo] = $l;
+        }
         self::$previa = ['pagina' => $pagina, 'blocos' => self::lerBlocos($dados['blocos'] ?? []), 'itens' => $itens];
         $_SERVER['REQUEST_URI'] = $def['rota'];
         $rotas = require Tema::dir() . '/rotas.php';
@@ -266,6 +276,9 @@ final class Pagina
             }
             if ($erros) {
                 throw new ErroHttp(422, 'Confira os campos marcados.', ['erros' => $erros]);
+            }
+            foreach (self::lerOrdens($dados) as $tipo => $ids) {
+                Conteudo::ordenar($tipo, $ids);
             }
             self::gravar($pagina, $def['nome'], $blocos);
             $em->getConnection()->commit();
@@ -369,6 +382,19 @@ final class Pagina
             }
         }
         return $saida;
+    }
+
+    /** @return array<string,list<int>> listas arrastadas no editor: [tipo => ids na ordem nova] */
+    private static function lerOrdens(array $dados): array
+    {
+        $r = [];
+        foreach (is_array($dados['ordens'] ?? null) ? $dados['ordens'] : [] as $tipo => $ids) {
+            $def = Site::tipo((string) $tipo);
+            if ($def && empty($def['unico']) && $def['ordem'] === 'manual' && is_array($ids)) {
+                $r[(string) $tipo] = array_map(fn ($id) => is_scalar($id) ? (int) $id : 0, array_values($ids));
+            }
+        }
+        return $r;
     }
 
     /** @return array<string,array> rascunho dos itens únicos: [tipo => ['titulo', 'campos']] */

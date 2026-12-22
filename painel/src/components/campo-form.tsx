@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { CampoLista } from "@/components/campo-lista"
 import { CampoImagem, CampoGaleria } from "@/components/campo-imagem"
 import { lazy, Suspense } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -40,6 +41,9 @@ export function CampoForm({ campo, valor, erro, onChange }: Props) {
   switch (campo.tipo) {
     case "texto_longo":
       controle = <Textarea id={id} value={texto} onChange={(e) => onChange(e.target.value)} rows={4} aria-invalid={!!erro} />
+      break
+    case "lista":
+      controle = <CampoLista id={id} valor={texto} onChange={onChange} invalido={!!erro} />
       break
     case "markdown":
       controle = (

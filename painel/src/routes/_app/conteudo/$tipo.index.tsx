@@ -1,8 +1,8 @@
-import { Link, createFileRoute, notFound, redirect, useNavigate } from "@tanstack/react-router"
+import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { toast } from "sonner"
-import { api, type Item } from "@/lib/api"
+import { api, ErroApi, type Item } from "@/lib/api"
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -12,7 +12,7 @@ import { avisarArquivado } from "@/lib/desfazer"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { ItemOrdenavel, ListaOrdenavel } from "@/components/ordenavel"
 
 export const Route = createFileRoute("/_app/conteudo/$tipo/")({
   loader: async ({ context, params }) => {
@@ -35,8 +35,25 @@ function Lista() {
   const def = site?.tipos.find((t) => t.id === tipo)
   const { data, isLoading } = useQuery(qItens(tipo))
   const imagem = def?.campos.find((c) => c.tipo === "imagem")
-  const navigate = useNavigate()
-  const abrir = (id: number) => navigate({ to: "/conteudo/$tipo/$id", params: { tipo, id: String(id) } })
+  const qc = useQueryClient()
+  const manual = def?.ordem === "manual"
+  const ajudaOrdem = manual
+    ? "Nesta ordem no site. Arraste para mudar."
+    : def?.ordem === "recentes" ? "Os mais recentes aparecem primeiro no site." : def?.ordem_ajuda ?? "A ordem no site é automática."
+
+  // Mostra a ordem nova na hora; se não gravar, volta a do servidor
+  async function ordenar(ids: string[]) {
+    const chave = qItens(tipo).queryKey
+    await qc.cancelQueries({ queryKey: chave })
+    qc.setQueryData(chave, (d) => d && { ...d, itens: ids.map((id) => d.itens.find((i) => String(i.id) === id)!) })
+    try {
+      await api.ordenar(tipo, ids.map(Number))
+      toast.success("Ordem salva. O site já está assim.", { id: "ordem" })
+    } catch (e) {
+      toast.error(e instanceof ErroApi ? e.message : "Não foi possível salvar a ordem.", { id: "ordem" })
+      qc.invalidateQueries({ queryKey: chave })
+    }
+  }
 
   return (
     <div className="mx-auto max-w-5xl p-8">
@@ -50,54 +67,41 @@ function Lista() {
         <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-12" />)}</div>
       ) : !data?.itens.length ? (
         <div className="rounded-xl border border-dashed p-12 text-center text-muted-foreground">
-          Nada cadastrado ainda. Clique em “Novo” para começar.
+          Nada cadastrado ainda. Clique em “Adicionar” para começar.
         </div>
       ) : (
-        <div className="rounded-xl border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                {imagem && <TableHead className="w-20" />}
-                <TableHead>Título</TableHead>
-                <TableHead className="w-32">Situação</TableHead>
-                <TableHead className="w-44">Atualizado</TableHead>
-                <TableHead className="w-24"><span className="sr-only">Ações</span></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.itens.map((i) => (
-                <TableRow key={i.id} className="cursor-pointer" onClick={() => abrir(i.id)}>
-                  {imagem && (
-                    <TableCell>
-                      {typeof i.campos[imagem.nome] === "string" && (
-                        <img src={i.campos[imagem.nome] as string} alt="" className="h-10 w-16 rounded object-cover" />
-                      )}
-                    </TableCell>
-                  )}
-                  <TableCell className="font-medium">
-                    <Link to="/conteudo/$tipo/$id" params={{ tipo, id: String(i.id) }} className="hover:underline" onClick={(e) => e.stopPropagation()}>
-                      {i.titulo}
-                    </Link>
-                  </TableCell>
-                  <TableCell>
-                    {i.publicado ? <Badge>Publicado</Badge> : <Badge variant="secondary">Oculto</Badge>}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">{new Date(i.atualizado_em).toLocaleString("pt-BR")}</TableCell>
-                  <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
-                    <div className="flex justify-end gap-1">
-                      <Button size="icon-sm" variant="ghost" aria-label={"Editar " + i.titulo} title="Editar" render={<Link to="/conteudo/$tipo/$id" params={{ tipo, id: String(i.id) }} />}>
-                        <PencilIcon />
-                      </Button>
-                      <BotaoApagar item={i} />
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <>
+          <p className="mb-3 text-sm text-muted-foreground">{ajudaOrdem}</p>
+          {manual ? (
+            <ListaOrdenavel ids={data.itens.map((i) => String(i.id))} onOrdenar={ordenar}>
+              {data.itens.map((i) => <ItemOrdenavel key={i.id} id={String(i.id)} nome={i.titulo}><Linha item={i} imagem={imagem?.nome} /></ItemOrdenavel>)}
+            </ListaOrdenavel>
+          ) : (
+            <div className="space-y-2">
+              {data.itens.map((i) => <div key={i.id} className="flex items-center gap-1 rounded-lg border bg-card pl-3 text-sm"><Linha item={i} imagem={imagem?.nome} /></div>)}
+            </div>
+          )}
+        </>
       )}
     </div>
+  )
+}
+
+function Linha({ item, imagem }: { item: Item; imagem?: string }) {
+  const foto = imagem ? item.campos[imagem] : null
+  return (
+    <>
+      <Link to="/conteudo/$tipo/$id" params={{ tipo: item.tipo, id: String(item.id) }} className="flex h-12 min-w-0 flex-1 items-center gap-3 font-medium">
+        {typeof foto === "string" && <img src={foto} alt="" className="h-9 w-14 shrink-0 rounded object-cover" />}
+        <span className={"truncate " + (item.publicado ? "" : "text-muted-foreground")}>{item.titulo}</span>
+        {!item.publicado && <Badge variant="secondary">Oculto</Badge>}
+        <span className="ml-auto hidden shrink-0 pr-2 font-normal text-muted-foreground tabular-nums sm:block" title="Última alteração">{new Date(item.atualizado_em).toLocaleDateString("pt-BR")}</span>
+      </Link>
+      <div className="flex shrink-0 gap-1 pr-1.5">
+        <Button size="icon-sm" variant="ghost" aria-label={"Editar " + item.titulo} title="Editar" render={<Link to="/conteudo/$tipo/$id" params={{ tipo: item.tipo, id: String(item.id) }} />}><PencilIcon /></Button>
+        <BotaoApagar item={item} />
+      </div>
+    </>
   )
 }
 

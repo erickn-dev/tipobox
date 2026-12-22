@@ -6,7 +6,7 @@ namespace TipoBox;
 /** Lê o tipobox.json do site: dados do site e os tipos de conteúdo editáveis. */
 final class Site
 {
-    public const TIPOS_DE_CAMPO = ['texto', 'texto_longo', 'markdown', 'imagem', 'galeria', 'link', 'numero', 'data', 'sim_nao', 'opcao'];
+    public const TIPOS_DE_CAMPO = ['texto', 'texto_longo', 'markdown', 'imagem', 'galeria', 'link', 'numero', 'data', 'sim_nao', 'opcao', 'lista'];
 
     private static ?array $dados = null;
 
@@ -20,9 +20,30 @@ final class Site
             $json['site']['url'] ??= '';
             $json['site']['idioma'] ??= 'pt-BR';
             $json['tipos'] ??= [];
+            foreach ($json['tipos'] as $id => &$tipo) {
+                $tipo['campos'] = self::campos($tipo['campos'] ?? []);
+                // Quem decide a ordem no site: 'manual' (arrastada no painel), 'recentes' (data) ou 'automatica' (regra do tema)
+                $tipo['ordem'] ??= $id === 'post' ? 'recentes' : 'manual';
+            }
+            unset($tipo);
             self::$dados = $json;
         }
         return self::$dados;
+    }
+
+    /** Campo antigo "um por linha" vira lista: o valor guardado é o mesmo, só muda como se edita. */
+    public static function campos(array $campos): array
+    {
+        return array_map(function (array $c) {
+            $ajuda = (string) ($c['ajuda'] ?? '');
+            if (($c['tipo'] ?? '') === 'texto_longo' && preg_match('/^um (item )?por linha\b/iu', $ajuda)) {
+                $c['tipo'] = 'lista';
+                if (preg_match('/^um (item )?por linha\.?$/iu', trim($ajuda))) {
+                    unset($c['ajuda']);
+                }
+            }
+            return $c;
+        }, $campos);
     }
 
     public static function info(string $chave, mixed $padrao = null): mixed
